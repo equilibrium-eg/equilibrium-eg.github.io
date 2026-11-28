@@ -56,7 +56,7 @@ const A11Y=(()=>{ const K='cot:a11y'; const s=Object.assign({fs:0,hc:false,rm:fa
 /* Acquire says a line (text + recorded voice id) */
 function aSay(o,ms=4500){ try{ COACH.say(T(o),ms,{force:true,voice:o.v}); }catch(e){} }
 function logEv(event, details=''){
-  const p={action:'log', ts:new Date().toISOString(), email:USER?.email||'', phone:USER?.phone||'', event, details:String(details).slice(0,event==='explain_answer'?1500:500), path:S.path||'', pre:S.pre?.score??'', post:S.post?.score??'', lang:LANG};
+  const p={action:'log', ts:new Date().toISOString(), email:USER?.email||'', phone:USER?.phone||'', event, details:String(details).slice(0,event==='explain_answer'?1500:event==='extended_task'?3000:500), path:S.path||'', pre:S.pre?.score??'', post:S.post?.score??'', lang:LANG};
   if(CONFIG.API_URL){ const q=store.get('cot:pending',[]); q.push(p); store.set('cot:pending',q.slice(-300)); flushLogs(); }
   else { const l=store.get('cot:log',[]); l.push(p); store.set('cot:log',l.slice(-400)); }
 }
@@ -130,7 +130,7 @@ function render(){
   if(!USER && r!=='login') r='login';
   if(USER && r==='login') r=S.pre?'dashboard':'welcome';
   if(USER && !S.pre && !['welcome','pretest'].includes(r)) r='welcome';
-  const V={login:vLogin, welcome:vWelcome, pretest:()=>vTest('pre'), posttest:()=>(S.applied||Object.keys(S.drafts?.post?.ans||{}).length)?vTest('post'):vApply(), dashboard:vDash, path:vPath, report:vReport, games:vGames};
+  const V={login:vLogin, welcome:vWelcome, pretest:()=>(S.att?.pre||S.pre||Object.keys(S.drafts?.pre?.ans||{}).length)?vTest('pre'):vAttitude('pre'), posttest:()=>(S.applied||Object.keys(S.drafts?.post?.ans||{}).length)?vTest('post'):vApply(), dashboard:vDash, path:vPath, report:()=>(S.post&&!S.att?.post)?vAttitude('post'):vReport(), games:vGames};
   const html = /^u[1-6]$/.test(r) ? vUnit(r) : (V[r]||vDash)();
   $('#app').innerHTML = nav() + `<main class="wrap" id="main">${chem(html)}</main>`;
   $('#fabWrap').style.display = USER?'':'none';
@@ -449,7 +449,7 @@ function vPath(){
   // enrichment
   AFTER.push(()=>practice($('#chq'), CHALLENGES, 'chal'));
   return head+`<div class="section"><h2>${T({ar:'تحديات التفكير الناقد وحل المشكلات',en:'Critical-thinking & problem-solving challenges'})}</h2><div class="card" id="chq"></div></div>
-    <div class="section"><h2>${T({ar:'المعمل الافتراضي المفتوح',en:'Open virtual lab'})}</h2><div class="ulist">${UNITS.map(ucard).join('')}</div></div>`+postBtn+switcher;
+    <div class="section"><h2>${T({ar:'المعمل الافتراضي المفتوح',en:'Open virtual lab'})}</h2><div class="ulist">${UNITS.map(ucard).join('')}</div>${extCard('lab')}</div>`+postBtn+switcher;
 }
 
 /* ---- practice quiz (immediate feedback + Acquire hints) ---- */
@@ -542,6 +542,44 @@ function expRender(u){ const box=$('#uexp'); if(!box||!u.explainQ) return; const
   box.querySelector('#expSend').onclick=()=>{ const v=box.querySelector('#expT').value.trim(); if(!v){ toast(T({ar:'اكتب إجابتك الأول ✍️',en:'Write your answer first ✍️'})); return; }
     st.exp={t:v,at:new Date().toISOString(),self:st.exp?.self}; save(); logEv('explain_answer',`${u.id}|${v}`); box._edit=false; expRender(u); toast(T({ar:'اتسجّلت إجابتك ✔',en:'Answer saved ✔'})); aSay({v:142,ar:'برافو إنك كتبت بكلامك! قارن إجابتك بالإجابة النموذجية، وقيّم نفسك بصراحة ✍️',en:'Well done for writing it in your own words! Compare your answer with the model answer, and rate yourself honestly ✍️'},6500); };
 }
+/* ---- attitude scale (affective objectives): once before the pre-test, once after the post-test ---- */
+function vAttitude(kind){ const A=ATTITUDE, v={};
+  const fin=(val)=>{ S.att=S.att||{}; S.att[kind]={v:val,at:new Date().toISOString()}; save(); logEv('attitude_'+kind,val); render(); window.scrollTo(0,0); };
+  AFTER.push(()=>{ const f=$('#attF');
+    f.onchange=()=>{ A.items.forEach((_,i)=>{ const c=f.querySelector(`input[name="at${i}"]:checked`); if(c) v[i]=+c.value; }); $('#attN').textContent=Object.keys(v).length; };
+    $('#attGo').onclick=()=>{ const miss=A.items.findIndex((_,i)=>!v[i]); if(miss>=0){ toast(T({ar:'باقي عبارات ما اخترتش لها رأي',en:'Some statements still have no answer'})); const fs=f.querySelectorAll('fieldset')[miss]; fs.scrollIntoView({behavior:'smooth',block:'center'}); fs.querySelector('input').focus({preventScroll:true}); return; }
+      fin(A.items.map((_,i)=>v[i]).join('|')); };
+    $('#attSkip').onclick=()=>fin('skipped'); });
+  return `<div class="card att" style="margin-top:20px"><h1 style="margin-top:0">${T({ar:'رأيك يهمنا',en:'Your opinion matters'})}${A.draft?reviewTag(true):''}</h1>
+   <p class="muted">${T({ar:'لا توجد إجابة صحيحة أو خاطئة؛ اختر ما يعبّر عنك.',en:'There are no right or wrong answers; choose what describes you.'})}</p>
+   <form id="attF" onsubmit="return false">${A.items.map((it,i)=>`<fieldset class="atrow"><legend><b>${i+1}.</b> ${T(it)}</legend><div class="atopts">${A.scale.map((sc,j)=>`<label><input type="radio" name="at${i}" value="${j+1}"><span>${T(sc)}</span></label>`).join('')}</div></fieldset>`).join('')}</form>
+   <div class="ctrls" style="margin-top:14px;align-items:center"><button class="btn blue" id="attGo">${kind==='pre'?T({ar:'أرسل وابدأ الاختبار القبلي',en:'Send and start the pre-test'}):T({ar:'أرسل واعرض تقريري',en:'Send and show my report'})}</button><button class="btn ghost" id="attSkip">${T({ar:'تخطي',en:'Skip'})}</button><span class="muted" style="font-size:.9rem"><b id="attN">0</b>/${A.items.length}</span></div></div>`;
+}
+
+/* ---- extended task (DOK 4) «صمّم تجربتك» ---- */
+const EXT_RUB={ar:'<b>محك التقييم لكل جزء:</b> <b>٢</b> = صحيح ومكتمل · <b>١</b> = صحيح جزئيًا أو ناقص · <b>صفر</b> = خطأ أو متروك. المجموع من ٨.',en:'<b>Rubric for each part:</b> <b>2</b> = correct and complete · <b>1</b> = partly correct or incomplete · <b>0</b> = wrong or blank. Total out of 8.'};
+function extCard(where){ AFTER.push(()=>extRender($('#ext'))); return `<div class="card" id="ext" data-w="${where}" style="margin-top:20px"></div>`; }
+function extRender(box){ if(!box) return; const E=EXTTASK, st=S.ext||{}, where=box.dataset.w;
+  const head=`<h2 style="margin-top:0">🧪 ${where==='report'?T({ar:'تحدٍّ ممتد (اختياري): ',en:'Extended challenge (optional): '}):''}${T(E.t)}${E.draft?reviewTag(true):''}</h2><p><b>${chem(T(E.q))}</b></p>`;
+  if(st.a && !box._edit){ const self=st.self||[]; const tot=self.length===4&&self.every(x=>x!=null)?self.reduce((a,b)=>a+b,0):null;
+    box.innerHTML=head+E.parts.map((p,i)=>`<div class="section"><b>${T(p.k)}) ${T(p.q)}</b>
+      <div class="fb hint"><b>${T({ar:'إجابتك:',en:'Your answer:'})}</b> ${esc(st.a[i]||'—')}</div>
+      <div class="fb ok"><b>${T({ar:'إجابة نموذجية مختصرة:',en:'Short model answer:'})}</b> ${chem(T(p.m))}</div>
+      <div><b>${T({ar:'قيّم نفسك:',en:'Rate yourself:'})}</b> <span class="ctrls" style="display:inline-flex">${[2,1,0].map(n=>`<button class="btn sm ${self[i]===n?'blue':'ghost'}" data-p="${i}" data-s="${n}">${n}</button>`).join('')}</span></div></div>`).join('')
+      +`<p class="muted" style="font-size:.9rem">${T(EXT_RUB)}</p>${tot!=null?`<div class="fb ok"><b>${T({ar:'مجموعك الذاتي:',en:'Your self-rated total:'})}</b> <bdi dir="ltr">${tot}/8</bdi></div>`:''}
+      <div class="ctrls" style="margin-top:10px"><button class="btn ghost sm" id="extEdit">${T({ar:'عدّل إجابتي',en:'Edit my answer'})}</button></div>`;
+    box.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{ st.self=st.self||[null,null,null,null]; st.self[+b.dataset.p]=+b.dataset.s; S.ext=st; save();
+      if(st.self.every(x=>x!=null)) logEv('extended_self',`${st.self.join('|')}|total=${st.self.reduce((a,c)=>a+c,0)}/8`); extRender(box); });
+    box.querySelector('#extEdit').onclick=()=>{ box._edit=true; extRender(box); };
+    return; }
+  box.innerHTML=head+`<p class="muted" style="font-size:.9rem">${T({ar:'اكتب إجابة كل جزء، وبعدين أرسلها عشان تشوف الإجابة النموذجية.',en:'Answer each part, then send to see the model answers.'})}</p>`
+    +E.parts.map((p,i)=>`<div class="section"><label for="ext${i}"><b>${T(p.k)}) ${T(p.q)}</b></label>
+      <textarea id="ext${i}" rows="3" style="width:100%;box-sizing:border-box;margin-top:6px;border:1px solid var(--line);border-radius:12px;padding:10px;font:inherit">${esc(st.a?.[i]||'')}</textarea></div>`).join('')
+    +`<div class="ctrls" style="margin-top:10px"><button class="btn blue" id="extSend">${T({ar:'أرسل إجابتي',en:'Send my answer'})}</button></div>`;
+  box.querySelector('#extSend').onclick=()=>{ const a=E.parts.map((_,i)=>box.querySelector('#ext'+i).value.trim()); if(a.some(x=>!x)){ toast(T({ar:'اكتب إجابة الأجزاء الأربعة الأول ✍️',en:'Answer all four parts first ✍️'})); return; }
+    S.ext={a,at:new Date().toISOString(),self:st.self}; save(); logEv('extended_task',a.map((x,i)=>'ABCD'[i]+'='+x.replace(/\|/g,'/')).join('|')); box._edit=false; extRender(box); toast(T({ar:'اتسجّلت إجابتك ✔',en:'Answer saved ✔'})); };
+}
+
 function vUnit(id){
   const u=unitById(id), k=S.path||S.rec, p=PATHS[k], idx=UNITS.indexOf(u);
   S.units=S.units||{}; S.units[id]=S.units[id]||{}; if(!S.units[id].opened){S.units[id].opened=new Date().toISOString()} S.lastUnit=id; save();
@@ -626,6 +664,7 @@ function vReport(){
    <div class="card" style="margin-top:20px"><h2 style="margin-top:0">${T({ar:'نشاطك',en:'Your activity'})}</h2><p>${T({ar:'دروس مكتملة:',en:'Lessons completed:'})} <b>${done.length}/6</b> · ${T({ar:'تحديات محلولة:',en:'Challenges solved:'})} <b>${chal}/${CHALLENGES.length}</b></p>
     <h3>${T({ar:'الخطوات الجاية المقترحة',en:'Suggested next steps'})}</h3>${still.length?`<ul class="kp">${still.map(c=>`<li>${T({ar:'راجع',en:'Review'})} <a href="#${CONCEPTS[c].u}">${T(CONCEPTS[c])}</a></li>`).join('')}</ul>`:`<p>${T({ar:'ممتاز! جرّب تحديات المسار الإثرائي.',en:'Excellent! Try the enrichment challenges.'})}</p>`}
     <p class="muted" style="font-size:.88rem">${T({ar:'الدرجة مؤشر واحد فقط، ولا تقيس كل ما تعلمته.',en:'A score is only one indicator; it does not measure everything you learned.'})}</p></div>
+   ${extCard('report')}
    ${CERT.card()}`;
 }
 
@@ -688,20 +727,56 @@ const CMAP=[
  {a:{ar:'مبدأ لوشاتيليه',en:'Le Chatelier’s principle'},l:{ar:'يفسر إزاحة الاتزان عند تغير',en:'explains the shift when there is a change in'},b:{ar:'التركيز أو الضغط أو درجة الحرارة',en:'concentration, pressure or temperature'},x:{ar:'النظام يُزاح ليقلل أثر تغير التركيز أو الضغط أو الحرارة.',en:'The system shifts to reduce the effect of a change in concentration, pressure or temperature.'}},
  {a:{ar:'العامل الحفاز',en:'A catalyst'},l:{ar:'يسرّع الوصول للاتزان دون أن يغير',en:'speeds up reaching equilibrium without changing'},b:{ar:'موضع الاتزان وقيمة Kc',en:'the equilibrium position and Kc'},x:{ar:'الحفاز يخفض طاقة التنشيط للاتجاهين بنفس المقدار.',en:'A catalyst lowers both activation energies by the same amount.'}}];
 const CMAP_EXTRA=[{ar:'يوقف',en:'stops'},{ar:'يزيد قيمة',en:'increases the value of'}];
-function gCmap(){ const box=gInner(); const opts=shuf([...CMAP.map(r=>r.l),...CMAP_EXTRA]); let checked=false;
-  box.innerHTML=`<p class="muted">${T({ar:'اختار كلمة الربط المناسبة لكل سهم، وبعدين دوس «صحّح».',en:'Choose the right linking phrase for each arrow, then press “Check”.'})}</p>
-   <div class="cmap">${CMAP.map((r,k)=>`<div class="cmrow" data-k="${k}"><span class="cmn">${T(r.a)}</span><span class="cma">${LANG==='ar'?'←':'→'}</span>
+function gCmap(){ const box=gInner(); const opts=shuf([...CMAP.map(r=>r.l),...CMAP_EXTRA]); let checked=false, list=!!S.cmList, picked=null;
+  const L=o=>T(o), byAr=v=>opts.find(o=>o.ar===v);
+  box.innerHTML=`<p class="muted">${list?T({ar:'اختار كلمة الربط المناسبة لكل سهم، وبعدين دوس «صحّح».',en:'Choose the right linking phrase for each arrow, then press “Check”.'}):T({ar:'اسحب كل بطاقة لمكان الربط الفاضي المناسب (أو المسها ثم المس المكان)، وبعدين دوس «صحّح».',en:'Drag each card to the right empty link (or tap a card, then tap the spot), then press “Check”.'})}${reviewTag(true)}</p>
+   <div class="ctrls" style="margin:-4px 0 10px"><button class="btn ghost sm" id="cmMode" aria-pressed="${list}">${list?'🖐️ '+T({ar:'سحب وإفلات',en:'Drag and drop'}):'☰ '+T({ar:'اختيار من قائمة',en:'Choose from a list'})}</button></div>
+   ${list?'':`<div class="cmbank" id="cmBank" aria-label="${T({ar:'بطاقات كلمات الربط',en:'Linking-phrase cards'})}"></div>`}
+   <div class="cmap${list?' list':''}">${CMAP.map((r,k)=>`<div class="cmrow" data-k="${k}"><span class="cmn">${T(r.a)}</span><span class="cma">${LANG==='ar'?'←':'→'}</span>
      <label class="sr" for="cm${k}">${T({ar:'كلمة الربط',en:'Linking phrase'})} ${k+1}</label><select id="cm${k}"><option value="">— ${T({ar:'اختار',en:'choose'})} —</option>${opts.map(o=>`<option value="${esc(o.ar)}">${T(o)}</option>`).join('')}</select>
+     <div role="button" tabindex="0" class="cmslot" data-k="${k}" aria-label="${T({ar:'مكان الربط',en:'Link spot'})} ${k+1}"></div>
      <span class="cma">${LANG==='ar'?'←':'→'}</span><span class="cmn">${T(r.b)}</span><div class="cmfb"></div></div>`).join('')}</div>
    <div class="ctrls" style="margin-top:12px"><button class="btn blue" id="cmCheck">${T({ar:'صحّح',en:'Check'})}</button><button class="btn ghost" id="cmAgain">🔄 ${T({ar:'من الأول',en:'Restart'})}</button></div><div id="cmRes"></div>`;
+  const sel=k=>box.querySelector('#cm'+k);
+  const used=()=>CMAP.map((_,k)=>sel(k).value).filter(Boolean);
+  const card=o=>`<button type="button" class="cmcard${picked===o.ar?' pick':''}" data-v="${esc(o.ar)}">${L(o)}</button>`;
+  function paint(){ if(list) return; const u=used();
+    box.querySelector('#cmBank').innerHTML=opts.filter(o=>!u.includes(o.ar)).map(card).join('')||`<span class="muted" style="font-size:.9rem">${T({ar:'كل البطاقات اتحطت ✔',en:'All cards placed ✔'})}</span>`;
+    CMAP.forEach((_,k)=>{ const v=sel(k).value, sl=box.querySelector(`.cmslot[data-k="${k}"]`); sl.innerHTML=v?card(byAr(v)):`<span class="cmph">${T({ar:'اسحب هنا',en:'drop here'})}</span>`; sl.classList.toggle('full',!!v); sl.classList.toggle('target',!!picked&&!v); });
+    box.querySelectorAll('.cmcard').forEach(bindCard); }
+  function put(v,k){ /* k = slot index, or null = back to the bank */
+    CMAP.forEach((_,j)=>{ if(sel(j).value===v) sel(j).value=''; });
+    if(k!=null) sel(k).value=v; picked=null; clearMarks(); paint(); }
+  function clearMarks(){ if(!checked) return; box.querySelectorAll('.cmrow').forEach(r=>{ r.classList.remove('ok','no'); r.querySelector('.cmfb').innerHTML=''; }); box.querySelector('#cmRes').innerHTML=''; }
+  function dropAt(x,y,v){ const el=document.elementFromPoint(x,y); const sl=el&&el.closest('.cmslot'); if(sl&&box.contains(sl)) return put(v,+sl.dataset.k); if(el&&el.closest('#cmBank')) return put(v,null);
+    const inSlot=CMAP.some((_,j)=>sel(j).value===v); if(inSlot) put(v,null); else paint(); }
+  function bindCard(c){ const v=c.dataset.v;
+    c.onpointerdown=e=>{ if(e.button>0) return; e.preventDefault(); const r=c.getBoundingClientRect(); let moved=false, gh=null, lx=e.clientX, ly=e.clientY, auto=null, left=false; const sx=e.clientX, sy=e.clientY;
+      const bankB=()=>{ const bk=box.querySelector('#cmBank'); return bk?bk.getBoundingClientRect().bottom:0; };
+      const mv=ev=>{ if(!moved && Math.hypot(ev.clientX-sx,ev.clientY-sy)<6) return;
+        lx=ev.clientX; ly=ev.clientY;
+        if(!moved){ moved=true; auto=setInterval(()=>{ const bb=Math.max(bankB(),70); if(ly>bb+10) left=true; if(ly>innerHeight-50) scrollBy(0,14); else if(left&&ly<bb) scrollBy(0,-14); },30); gh=c.cloneNode(true); gh.classList.add('ghost'); gh.style.width=r.width+'px'; document.body.appendChild(gh); c.classList.add('dragging'); }
+        gh.style.left=(ev.clientX-r.width/2)+'px'; gh.style.top=(ev.clientY-r.height/2)+'px';
+        box.querySelectorAll('.cmslot').forEach(s=>s.classList.remove('over')); const el=document.elementFromPoint(ev.clientX,ev.clientY); const sl=el&&el.closest('.cmslot'); if(sl) sl.classList.add('over'); };
+      const up=ev=>{ document.removeEventListener('pointermove',mv); document.removeEventListener('pointerup',up); document.removeEventListener('pointercancel',up);
+        clearInterval(auto); if(gh) gh.remove(); c.classList.remove('dragging'); box.querySelectorAll('.cmslot').forEach(s=>s.classList.remove('over'));
+        if(moved && ev.type==='pointerup') dropAt(ev.clientX,ev.clientY,v); else if(!moved && ev.type==='pointerup') tap(); };
+      document.addEventListener('pointermove',mv); document.addEventListener('pointerup',up); document.addEventListener('pointercancel',up); };
+    const tap=()=>{ const inSlot=c.closest('.cmslot'); if(inSlot && !picked){ put(v,null); return; } picked=picked===v?null:v; paint(); };
+    c.onclick=e=>{ if(e.detail===0) tap(); }; /* keyboard (Enter/Space) */ }
+  box.querySelectorAll('.cmslot').forEach(sl=>{ sl.onclick=e=>{ if(e.target.closest('.cmcard')) return; if(picked) put(picked,+sl.dataset.k); }; sl.onkeydown=e=>{ if((e.key==='Enter'||e.key===' ')&&e.target===sl){ e.preventDefault(); if(picked) put(picked,+sl.dataset.k); } }; });
+  if(!list){ box.querySelector('#cmBank').onclick=e=>{ if(picked && !e.target.closest('.cmcard')) put(picked,null); }; }
+  box.querySelectorAll('select').forEach(s=>s.onchange=clearMarks);
+  box.querySelector('#cmMode').onclick=()=>{ S.cmList=!list; save(); logEv('game_mode','cmap:'+(S.cmList?'list':'drag')); gCmap(); box.querySelector('#cmMode')?.focus(); };
+  paint();
   box.querySelector('#cmAgain').onclick=()=>gCmap();
   box.querySelector('#cmCheck').onclick=()=>{ let ok=0;
-    CMAP.forEach((r,k)=>{ const row=box.querySelector(`[data-k="${k}"]`), v=row.querySelector('select').value, good=v===r.l.ar; if(good) ok++;
+    CMAP.forEach((r,k)=>{ const row=box.querySelector(`.cmrow[data-k="${k}"]`), v=sel(k).value, good=v===r.l.ar; if(good) ok++;
       row.classList.toggle('ok',good); row.classList.toggle('no',!good);
       row.querySelector('.cmfb').innerHTML=v?`<div class="fb ${good?'ok':'no'}">${good?'✔ ':'✘ '+T({ar:'الصح: ',en:'Correct: '})+'<b>'+T(r.l)+'</b>. '}${T(r.x)}</div>`:`<div class="fb no">${T({ar:'لسه ما اخترتش. ',en:'Not chosen yet. '})}${T(r.x)}</div>`; });
-    if(!checked){ checked=true; for(let i=0;i<ok;i++) gAdd(10); } S.games=S.games||{pts:0,ok:0}; S.games.cmapBest=Math.max(S.games.cmapBest||0,ok); save();
+    if(!checked){ for(let i=0;i<ok;i++) gAdd(10); } checked=true; S.games=S.games||{pts:0,ok:0}; S.games.cmapBest=Math.max(S.games.cmapBest||0,ok); save();
     box.querySelector('#cmRes').innerHTML=`<div class="fb ${ok===CMAP.length?'ok':'hint'}"><b>${ok}/${CMAP.length}</b> ${T({ar:'روابط صحيحة',en:'correct links'})}</div>`;
-    logEv('game_answer',`cmap:${ok}/${CMAP.length}`); gSay(ok===CMAP.length?{v:140,ar:'خريطة كاملة! إنت كده رابط المفاهيم ببعض صح 🗺️🔥',en:'A full map! You’ve linked the concepts correctly 🗺️🔥'}:{v:141,ar:'راجع التفسير تحت كل رابط غلط، وجرّب تاني 😊',en:'Read the explanation under each wrong link, and try again 😊'},5000,true); };
+    logEv('game_answer',`cmap:${ok}/${CMAP.length}|${list?'list':'drag'}`); gSay(ok===CMAP.length?{v:140,ar:'خريطة كاملة! إنت كده رابط المفاهيم ببعض صح 🗺️🔥',en:'A full map! You’ve linked the concepts correctly 🗺️🔥'}:{v:141,ar:'راجع التفسير تحت كل رابط غلط، وجرّب تاني 😊',en:'Read the explanation under each wrong link, and try again 😊'},5000,true); };
 }
 function gTF(){ const box=gInner(); const qs=shuf(tfBank()).slice(0,8); let i=0, right=0, streak=0;
   const show=()=>{ if(i>=qs.length){ gSay(right>=6?{v:105,ar:`جبت ${right} من ${qs.length} 🔥 مستواك عالي! جرّب جولة كمان`,en:`${right}/${qs.length} 🔥 Great level! Try another round`}:{v:106,ar:`جبت ${right} من ${qs.length} 💪 الجولة الجاية هتبقى أحسن، وأنا معاك`,en:`${right}/${qs.length} 💪 Next round will be better`},6000,true); box.innerHTML=`<div class="gend"><div class="gbig">${right}/${qs.length}</div><p>${right>=6?T({ar:'تحفة! 🔥 فهمك للمفاهيم دي قوي',en:'Great! 🔥 Your understanding is strong'}):T({ar:'كويس! 💪 الجولة الجاية هتبقى أحسن',en:'Good! 💪 Next round will be better'})}</p><button class="btn blue" id="gAgain">🔄 ${T({ar:'جولة جديدة',en:'New round'})}</button></div>`; logEv('game_round','tf:'+right+'/'+qs.length); $('#gAgain').onclick=()=>gTF(); return; }

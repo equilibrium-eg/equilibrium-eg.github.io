@@ -349,3 +349,34 @@ const UNIT_EXTRA = {
    {i:'⏱️',t:{ar:'الاتزان',en:'Equilibrium'},d:{ar:'يُوصَل إليه أسرع',en:'Reached sooner'}},
    {i:'🔒',t:{ar:'$ΔH$ و K والموضع',en:'$ΔH$, K, position'},d:{ar:'لا تتغير',en:'Unchanged'}}]}
 };
+
+/* ---- Affective objectives: attitude scale, shown before the pre-test and after the post-test (draft, pending teacher approval).
+   o = affective objective number (not shown to students). Logged as attitude_pre / attitude_post = "v1|v2|…|v8" (1–5) or "skipped". */
+const ATTITUDE = { draft:true,
+ scale:[{ar:'لا أوافق بشدة',en:'Strongly disagree'},{ar:'لا أوافق',en:'Disagree'},{ar:'محايد',en:'Neutral'},{ar:'أوافق',en:'Agree'},{ar:'أوافق بشدة',en:'Strongly agree'}],
+ items:[
+  {o:1, ar:'أفضّل أن أفهم لماذا يتغير الاتزان بدل أن أحفظ القاعدة فقط.', en:'I prefer to understand why equilibrium changes rather than just memorise the rule.'},
+  {o:1, ar:'تفسير الظاهرة بما يحدث للجزيئات يساعدني أكثر من الحفظ.', en:'Explaining a phenomenon by what happens to the particles helps me more than memorising.'},
+  {o:2, ar:'أستمتع بتجربة المحاكاة وتوقّع النتيجة قبل رؤيتها.', en:'I enjoy trying the simulations and predicting the result before I see it.'},
+  {o:2, ar:'أرغب في حل مزيد من الأنشطة والمواقف عن الاتزان.', en:'I would like to solve more activities and situations about equilibrium.'},
+  {o:3, ar:'عندما أكتشف أن فكرتي خاطئة، أتقبّل تعديلها.', en:'When I discover that my idea is wrong, I accept changing it.'},
+  {o:3, ar:'أراجع إجابتي عندما أجد دليلًا يخالفها.', en:'I review my answer when I find evidence that contradicts it.'},
+  {o:4, ar:'أحرص على قراءة البيانات بدقة قبل أن أستنتج.', en:'I make sure to read the data carefully before I draw a conclusion.'},
+  {o:4, ar:'أدعم إجابتي بدليل أو ملاحظة، وليس برأيي فقط.', en:'I support my answer with evidence or an observation, not just my opinion.'}]
+};
+
+/* ---- Extended task (DOK 4) «صمّم تجربتك» (draft, pending teacher approval). Enrichment open lab + optional card in the report.
+   Logged as extended_task (A=…|B=…|C=…|D=…) and extended_self (a|b|c|d|total=n/8). Teacher rubric: each part 2/1/0, total /8. */
+const EXTTASK = { draft:true,
+ t:{ar:'صمّم تجربتك',en:'Design your experiment'},
+ q:{ar:'زميلك يقول إن تفاعل $2NO2(g)<=>N2O4(g)$ ماص للحرارة. صمّم تجربة تتحقق بها من كلامه.',en:'A classmate says the reaction $2NO2(g)<=>N2O4(g)$ is endothermic. Design an experiment to check this claim.'},
+ parts:[
+  {k:{ar:'أ',en:'A'}, q:{ar:'الفرض: ما الذي تتوقعه ولماذا؟',en:'Hypothesis: what do you expect, and why?'},
+   m:{ar:'أتوقع أن التفاعل الطردي طارد للحرارة (عكس كلام الزميل)، لأن NO₂ البني يزيد بالتسخين.',en:'I expect the forward reaction to be exothermic (the opposite of the claim), because brown NO₂ increases on heating.'}},
+  {k:{ar:'ب',en:'B'}, q:{ar:'المتغيرات: ما الذي ستغيّره، وما الذي ستقيسه أو تلاحظه، وما الذي ستثبّته؟',en:'Variables: what will you change, what will you measure or observe, and what will you keep constant?'},
+   m:{ar:'المتغير المستقل: درجة الحرارة. التابع: شدة اللون البني. الثابت: كمية الغاز وحجم الأنبوبة (مغلقة).',en:'Independent variable: temperature. Dependent: intensity of the brown colour. Constant: amount of gas and volume of the (sealed) tube.'}},
+  {k:{ar:'ج',en:'C'}, q:{ar:'الخطوات: كيف ستنفذ التجربة باستخدام أنبوبة مغلقة فيها الغاز؟',en:'Steps: how will you carry out the experiment using a sealed tube containing the gas?'},
+   m:{ar:'أضع الأنبوبة في ماء مثلج ثم في ماء ساخن، وألاحظ اللون في كل مرة، وأقارنه بأنبوبة مرجعية في درجة حرارة الغرفة.',en:'I put the tube in ice water, then in hot water, observe the colour each time, and compare it with a reference tube at room temperature.'}},
+  {k:{ar:'د',en:'D'}, q:{ar:'التفسير: ماذا تستنتج لو غمق اللون بالتسخين؟ وماذا يحدث لقيمة Kc؟ اربط إجابتك بالمستويات الثلاثة.',en:'Interpretation: what do you conclude if the colour darkens on heating? What happens to Kc? Link your answer to the three levels.'},
+   m:{ar:'غمقان اللون بالتسخين = زيادة NO₂ = إزاحة عكسية، أي أن الاتجاه العكسي ماص والطردي طارد؛ إذن كلام الزميل غير صحيح. وتقل قيمة Kc بالتسخين. عياني: اللون؛ جسيمي: تفكك N₂O₄ إلى NO₂؛ رمزي: الإزاحة في المعادلة.',en:'Darker colour on heating = more NO₂ = a backward shift, so the reverse direction is endothermic and the forward one exothermic; the claim is not correct. Kc decreases on heating. Macroscopic: the colour; particulate: N₂O₄ dissociating into NO₂; symbolic: the shift in the equation.'}}]
+};
