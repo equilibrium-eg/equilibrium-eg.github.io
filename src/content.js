@@ -350,9 +350,9 @@ const UNIT_EXTRA = {
    {i:'🔒',t:{ar:'$ΔH$ و K والموضع',en:'$ΔH$, K, position'},d:{ar:'لا تتغير',en:'Unchanged'}}]}
 };
 
-/* ---- Affective objectives: attitude scale, shown before the pre-test and after the post-test (draft, pending teacher approval).
+/* ---- Affective objectives: attitude scale, shown before the pre-test and after the post-test (approved by the teacher 2026-11-29).
    o = affective objective number (not shown to students). Logged as attitude_pre / attitude_post = "v1|v2|…|v8" (1–5) or "skipped". */
-const ATTITUDE = { draft:true,
+const ATTITUDE = {
  scale:[{ar:'لا أوافق بشدة',en:'Strongly disagree'},{ar:'لا أوافق',en:'Disagree'},{ar:'محايد',en:'Neutral'},{ar:'أوافق',en:'Agree'},{ar:'أوافق بشدة',en:'Strongly agree'}],
  items:[
   {o:1, ar:'أفضّل أن أفهم لماذا يتغير الاتزان بدل أن أحفظ القاعدة فقط.', en:'I prefer to understand why equilibrium changes rather than just memorise the rule.'},
@@ -365,9 +365,9 @@ const ATTITUDE = { draft:true,
   {o:4, ar:'أدعم إجابتي بدليل أو ملاحظة، وليس برأيي فقط.', en:'I support my answer with evidence or an observation, not just my opinion.'}]
 };
 
-/* ---- Extended task (DOK 4) «صمّم تجربتك» (draft, pending teacher approval). Enrichment open lab + optional card in the report.
+/* ---- Extended task (DOK 4) «صمّم تجربتك» (approved by the teacher 2026-11-29). Enrichment open lab + optional card in the report.
    Logged as extended_task (A=…|B=…|C=…|D=…) and extended_self (a|b|c|d|total=n/8). Teacher rubric: each part 2/1/0, total /8. */
-const EXTTASK = { draft:true,
+const EXTTASK = {
  t:{ar:'صمّم تجربتك',en:'Design your experiment'},
  q:{ar:'زميلك يقول إن تفاعل $2NO2(g)<=>N2O4(g)$ ماص للحرارة. صمّم تجربة تتحقق بها من كلامه.',en:'A classmate says the reaction $2NO2(g)<=>N2O4(g)$ is endothermic. Design an experiment to check this claim.'},
  parts:[

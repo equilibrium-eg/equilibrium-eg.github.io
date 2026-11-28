@@ -729,7 +729,7 @@ const CMAP=[
 const CMAP_EXTRA=[{ar:'يوقف',en:'stops'},{ar:'يزيد قيمة',en:'increases the value of'}];
 function gCmap(){ const box=gInner(); const opts=shuf([...CMAP.map(r=>r.l),...CMAP_EXTRA]); let checked=false, list=!!S.cmList, picked=null;
   const L=o=>T(o), byAr=v=>opts.find(o=>o.ar===v);
-  box.innerHTML=`<p class="muted">${list?T({ar:'اختار كلمة الربط المناسبة لكل سهم، وبعدين دوس «صحّح».',en:'Choose the right linking phrase for each arrow, then press “Check”.'}):T({ar:'اسحب كل بطاقة لمكان الربط الفاضي المناسب (أو المسها ثم المس المكان)، وبعدين دوس «صحّح».',en:'Drag each card to the right empty link (or tap a card, then tap the spot), then press “Check”.'})}${reviewTag(true)}</p>
+  box.innerHTML=`<p class="muted">${list?T({ar:'اختار كلمة الربط المناسبة لكل سهم، وبعدين دوس «صحّح».',en:'Choose the right linking phrase for each arrow, then press “Check”.'}):T({ar:'اسحب كل بطاقة لمكان الربط الفاضي المناسب (أو المسها ثم المس المكان)، وبعدين دوس «صحّح».',en:'Drag each card to the right empty link (or tap a card, then tap the spot), then press “Check”.'})}</p>
    <div class="ctrls" style="margin:-4px 0 10px"><button class="btn ghost sm" id="cmMode" aria-pressed="${list}">${list?'🖐️ '+T({ar:'سحب وإفلات',en:'Drag and drop'}):'☰ '+T({ar:'اختيار من قائمة',en:'Choose from a list'})}</button></div>
    ${list?'':`<div class="cmbank" id="cmBank" aria-label="${T({ar:'بطاقات كلمات الربط',en:'Linking-phrase cards'})}"></div>`}
    <div class="cmap${list?' list':''}">${CMAP.map((r,k)=>`<div class="cmrow" data-k="${k}"><span class="cmn">${T(r.a)}</span><span class="cma">${LANG==='ar'?'←':'→'}</span>
