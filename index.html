@@ -1906,7 +1906,7 @@ const VOICE=(()=>{ let a=null, q=[], pending=null, primed=false, held=false; con
   function prime(){ if(primed) return; primed=true; try{ if(!el.src||el.src===location.href){ el.src=SILENT; } const r=el.play(); if(r&&r.catch) r.catch(()=>{ primed=false; }); }catch(e){ primed=false; } }
   const on=()=>store.get('cot:sound',true)&&!store.get('cot:mute',false);
   const src=id=>`audio/${LANG==='en'?'en':'ar'}/${String(id).padStart(2,'0')}.mp3`;
-  const ALL=[...Array(127)].map((_,i)=>i+1); ALL.splice(72,0,'72a'); ALL.push(128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143);
+  const ALL=[...Array(127)].map((_,i)=>i+1); ALL.splice(72,0,'72a'); ALL.push(128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146);
   /* download every line of the current language once, in the background, so a line starts instantly */
   async function warm(){ const lg=LANG==='en'?'en':'ar'; if(warming[lg]) return; warming[lg]=1;
     for(const id of ALL){ const u=src(id).replace(/^audio\/\w+/,'audio/'+lg); if(cache[u]) continue;
@@ -2261,7 +2261,7 @@ function expRender(u){ const box=$('#uexp'); if(!box||!u.explainQ) return; const
 /* ---- attitude scale (affective objectives): once before the pre-test, once after the post-test ---- */
 function vAttitude(kind){ const A=ATTITUDE, v={};
   const fin=(val)=>{ S.att=S.att||{}; S.att[kind]={v:val,at:new Date().toISOString()}; save(); logEv('attitude_'+kind,val); render(); window.scrollTo(0,0); };
-  AFTER.push(()=>{ const f=$('#attF');
+  AFTER.push(()=>{ const f=$('#attF'); setTimeout(()=>{ if($('#attF')) aSay({v:144,ar:'قولّي رأيك بصراحة في العبارات دي. مفيش إجابة صح أو غلط.',en:'Tell me honestly what you think of these statements. There are no right or wrong answers.'},6000); },700);
     f.onchange=()=>{ A.items.forEach((_,i)=>{ const c=f.querySelector(`input[name="at${i}"]:checked`); if(c) v[i]=+c.value; }); $('#attN').textContent=Object.keys(v).length; };
     $('#attGo').onclick=()=>{ const miss=A.items.findIndex((_,i)=>!v[i]); if(miss>=0){ toast(T({ar:'باقي عبارات ما اخترتش لها رأي',en:'Some statements still have no answer'})); const fs=f.querySelectorAll('fieldset')[miss]; fs.scrollIntoView({behavior:'smooth',block:'center'}); fs.querySelector('input').focus({preventScroll:true}); return; }
       fin(A.items.map((_,i)=>v[i]).join('|')); };
@@ -2274,7 +2274,7 @@ function vAttitude(kind){ const A=ATTITUDE, v={};
 
 /* ---- extended task (DOK 4) «صمّم تجربتك» ---- */
 const EXT_RUB={ar:'<b>محك التقييم لكل جزء:</b> <b>٢</b> = صحيح ومكتمل · <b>١</b> = صحيح جزئيًا أو ناقص · <b>صفر</b> = خطأ أو متروك. المجموع من ٨.',en:'<b>Rubric for each part:</b> <b>2</b> = correct and complete · <b>1</b> = partly correct or incomplete · <b>0</b> = wrong or blank. Total out of 8.'};
-function extCard(where){ AFTER.push(()=>extRender($('#ext'))); return `<div class="card" id="ext" data-w="${where}" style="margin-top:20px"></div>`; }
+function extCard(where){ AFTER.push(()=>{ extRender($('#ext')); const t0=Date.now(), r0=CUR_ROUTE; seeOnce('#ext',()=>setTimeout(()=>{ if(CUR_ROUTE===r0&&$('#ext')) aSay({v:145,ar:'ده تحدي ممتد. صمّم تجربتك خطوة بخطوة، وفكّر زي العالِم.',en:'This is an extended challenge. Design your experiment step by step, and think like a scientist.'},6500); },Math.max(0,5000-(Date.now()-t0)))); }); return `<div class="card" id="ext" data-w="${where}" style="margin-top:20px"></div>`; }
 function extRender(box){ if(!box) return; const E=EXTTASK, st=S.ext||{}, where=box.dataset.w;
   const head=`<h2 style="margin-top:0">🧪 ${where==='report'?T({ar:'تحدٍّ ممتد (اختياري): ',en:'Extended challenge (optional): '}):''}${T(E.t)}${E.draft?reviewTag(true):''}</h2><p><b>${chem(T(E.q))}</b></p>`;
   if(st.a && !box._edit){ const self=st.self||[]; const tot=self.length===4&&self.every(x=>x!=null)?self.reduce((a,b)=>a+b,0):null;
@@ -2485,6 +2485,7 @@ function gCmap(){ const box=gInner(); const opts=shuf([...CMAP.map(r=>r.l),...CM
   box.querySelectorAll('select').forEach(s=>s.onchange=clearMarks);
   box.querySelector('#cmMode').onclick=()=>{ S.cmList=!list; save(); logEv('game_mode','cmap:'+(S.cmList?'list':'drag')); gCmap(); box.querySelector('#cmMode')?.focus(); };
   paint();
+  if(!list && !S.v146 && !gCmap._t){ gCmap._t=setTimeout(()=>{ gCmap._t=null; if(CUR_ROUTE!=='games'||!document.querySelector('#cmBank')||S.v146) return; S.v146=true; save(); gSay({v:146,ar:'اسحب كل بطاقة لمكانها، أو المسها وبعدين المس المكان.',en:'Drag each card to its place, or tap it and then tap the spot.'},5500,true); },6000); }
   box.querySelector('#cmAgain').onclick=()=>gCmap();
   box.querySelector('#cmCheck').onclick=()=>{ let ok=0;
     CMAP.forEach((r,k)=>{ const row=box.querySelector(`.cmrow[data-k="${k}"]`), v=sel(k).value, good=v===r.l.ar; if(good) ok++;
