@@ -471,7 +471,7 @@ function practice(box, qs, bucket, unit){
       if(!ok){CTX.q=q.id; CTX.wrong={id:q.id,j}; COMPANION.wrong();} else if(q.id==='Q3c') aSay({v:137,ar:'ممتاز! وما تنساش تقرّب لرقم عشري واحد ✅',en:'Excellent! And don’t forget to round to one decimal place ✅'},4500);
       S[bucket]=S[bucket]||{}; if(unit){S.units=S.units||{};S.units[unit]=S.units[unit]||{};S.units[unit].q=S.units[unit].q||{};S.units[unit].q[q.id]=ok||S.units[unit].q[q.id]||false;}
       else { const before=S[bucket][q.id]; S[bucket][q.id]=ok||S[bucket][q.id]||false; if(bucket==='chal'&&ok&&!before){ save(); COMPANION.chal(); } }
-      if(ok && S.pre?.weak.includes(q.c)){S.fixed=S.fixed||{}; if(!S.fixed[q.c]){S.fixed[q.c]=true; logEv('concept_fixed',q.c); toast(T({ar:'تم تصحيح مفهوم: ',en:'Concept fixed: '})+T(CONCEPTS[q.c])); COMPANION.fixed(q.c);}}
+      if(ok && !q.nofix && S.pre?.weak.includes(q.c)){S.fixed=S.fixed||{}; if(!S.fixed[q.c]){S.fixed[q.c]=true; logEv('concept_fixed',q.c); toast(T({ar:'تم تصحيح مفهوم: ',en:'Concept fixed: '})+T(CONCEPTS[q.c])); COMPANION.fixed(q.c);}}
       if(unit && qs.every(x=>S.units[unit].q[x.id]!==undefined) && !S.units[unit].done){S.units[unit].done=true; logEv('unit_complete',unit); toast(T({ar:'خلّصت الدرس 🎉',en:'Lesson complete 🎉'})); save(); COMPANION.unitDone(unit);}
       save(); logEv('quiz_answer',`${q.id}:${ok?'correct':'wrong'}:choice=${j}`); }); });
 }
@@ -565,7 +565,7 @@ function vUnit(id){
 function vApply(){ const sec=UNITS.flatMap(u=>u.sections).find(s=>s.h.ar==='مواقف للتطبيق');
   if(!sec){ S.applied=true; save(); return vTest('post'); }
   logEv('apply_view','pre-posttest');
-  AFTER.push(()=>{ $('#apGo').onclick=()=>{ S.applied=true; save(); logEv('apply_done','pre-posttest'); render(); }; });
+  AFTER.push(()=>{ COACH.hide?.(); setTimeout(()=>aSay({ar:'قبل الاختبار البعدي: فكّر في الموقفين دول الأول، وبعدين افتح الإجابة 💡',en:'Before the post-test: think about these two situations first, then open the answers 💡'},6000),700); $('#apGo').onclick=()=>{ S.applied=true; save(); logEv('apply_done','pre-posttest'); render(); }; });
   return `<div class="banner"><div><h1>${T({ar:'قبل الاختبار البعدي: طبّق اللي اتعلمته',en:'Before the post-test: apply what you learned'})}</h1><p>${T({ar:'موقفين من الواقع. فكّر في كل موقف، وبعدين افتح الإجابة.',en:'Two real situations. Think about each one, then open the answer.'})}</p></div></div>
    <div class="card" style="margin-top:18px"><div class="section"><h2>${T(sec.h)}${sec.draft?reviewTag(true):''}</h2>${T(sec.b).replace(/\{\{art:(\w+)\}\}/g,(m,n)=>FIG[n]?FIG[n]():'')}</div></div>
    <div class="ctrls" style="margin-top:18px;justify-content:center"><button class="btn blue" id="apGo">${T({ar:'جاهز — ابدأ الاختبار البعدي',en:'Ready — start the post-test'})}</button></div>`;

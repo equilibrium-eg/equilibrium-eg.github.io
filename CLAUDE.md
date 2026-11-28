@@ -54,9 +54,14 @@ An adaptive learning website for **Egyptian 3rd-year secondary chemistry — Che
 - Note: u6 «مواقف للتطبيق» may not appear in the corrective path, so it does not fully close the transfer-of-learning gap; moving applied situations to a place every path sees (before the post-test) is deferred to the improvement cycle.
 - 2026-11-28 review round 2 (Arwa wants everything tonight; all `draft:true` on `review-additions`): quiz items Q1d (c_dyn), Q2c (c_mass), Q3d (c_kc), Q4c (c_temp) with HINTS; an "Explain" open question per unit (`explainQ` in each unit; card «فسّر بكلامك» after the quiz → model answer + 2/1/0 rubric + self-rating; logged as `explain_answer` (unit|text, up to 1500 chars) and `explain_self` — Code.gs logs any event to Log, no redeploy needed; the teacher scores 2/1/0 from the Sheet); game «كمّل خريطة المفاهيم» (`cmap`, 7 links + 2 distractors, dropdowns); before the post-test every path sees «مواقف للتطبيق» (route `posttest` shows `vApply()` until `S.applied`); DOK metadata `dok` on PRETEST (P01:1 P02:2 P03:2 P04:2 P05:2 P06:2 P07:2 P08:2 P09:1 P10:2 P11:3 P12:2 P13:1 P14:2), not shown to students.
 - DOK level 3 in the platform: the "Explain" open questions, the table-analysis activity, the applied situations, and the enrichment CHALLENGES.
-- Note: Q2c (collision theory) is tagged c_mass and Q3d (meaning of Kc) c_kc, so answering them correctly can mark those concepts as "fixed" for students whose weak list includes them.
+- Q2c (collision theory) and Q3d (meaning of Kc) carry `nofix:true`: answering them correctly does NOT mark c_mass / c_kc as fixed (they do not really measure those concepts). Q1d and Q4c do count.
+- vApply shows its own Acquire bubble («قبل الاختبار البعدي: فكّر في الموقفين…»); the u6 situations put each equation in its own `eqblock`.
 - Mapping PDF lessons ↔ units: Lesson 1 ← u1 (reversible, dynamic, closed system) + u2 + u3; Lesson 2 ← u1 (Le Chatelier, concentration) + u4 + u5 + u6; Lesson 3 ← simulations + CHALLENGES + open lab. Note: transfer of learning (design basis 4.7) is only met in the enrichment path (CHALLENGES/open lab hidden for remedial/corrective).
-- Deferred to the next improvement cycle: essay/explanation questions with a 2/1/0 rubric, DOK classification of items, concept maps (fill-in linking words).
+- Decisions settled with Arwa (2026-11-28) about the teacher PDF:
+  - Official name: «الاتزان الكيميائي». «الكيمياء في قفص الاتهام» is an old name from the report draft.
+  - Google Sites was a first stage described in the report; the standalone platform is the current version.
+  - The report draft's test (15 items: 10 MCQ + 5 essay) evolved into the current 14 MCQs after the teacher's review; the essay part became «فسّر بكلامك».
+- Next improvement cycle (not now): real drag-and-drop, a real lab-experiment video, measuring affective objectives.
 - The presentation is owned by another session (v5, not in the repo): do NOT rebuild from docs/presentation/build.js.
 - Owner mentioned a possible **7th lesson** — content not received yet.
 - Pilot with students → analyse pre/post + usage from the Sheet (DBR evaluation cycle).
