@@ -1859,7 +1859,7 @@ const VOICE=(()=>{ let a=null, q=[], pending=null, primed=false, held=false; con
   function prime(){ if(primed) return; primed=true; try{ if(!el.src||el.src===location.href){ el.src=SILENT; } const r=el.play(); if(r&&r.catch) r.catch(()=>{ primed=false; }); }catch(e){ primed=false; } }
   const on=()=>store.get('cot:sound',true)&&!store.get('cot:mute',false);
   const src=id=>`audio/${LANG==='en'?'en':'ar'}/${String(id).padStart(2,'0')}.mp3`;
-  const ALL=[...Array(127)].map((_,i)=>i+1); ALL.splice(72,0,'72a');
+  const ALL=[...Array(127)].map((_,i)=>i+1); ALL.splice(72,0,'72a'); ALL.push(128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143);
   /* download every line of the current language once, in the background, so a line starts instantly */
   async function warm(){ const lg=LANG==='en'?'en':'ar'; if(warming[lg]) return; warming[lg]=1;
     for(const id of ALL){ const u=src(id).replace(/^audio\/\w+/,'audio/'+lg); if(cache[u]) continue;
@@ -2209,7 +2209,7 @@ function expRender(u){ const box=$('#uexp'); if(!box||!u.explainQ) return; const
     <textarea id="expT" rows="4" style="width:100%;box-sizing:border-box;margin-top:6px;border:1px solid var(--line);border-radius:12px;padding:10px;font:inherit">${esc(st.exp?.t||'')}</textarea>
     <div class="ctrls" style="margin-top:10px"><button class="btn blue" id="expSend">${T({ar:'أرسل إجابتي',en:'Send my answer'})}</button></div>`;
   box.querySelector('#expSend').onclick=()=>{ const v=box.querySelector('#expT').value.trim(); if(!v){ toast(T({ar:'اكتب إجابتك الأول ✍️',en:'Write your answer first ✍️'})); return; }
-    st.exp={t:v,at:new Date().toISOString(),self:st.exp?.self}; save(); logEv('explain_answer',`${u.id}|${v}`); box._edit=false; expRender(u); toast(T({ar:'اتسجّلت إجابتك ✔',en:'Answer saved ✔'})); };
+    st.exp={t:v,at:new Date().toISOString(),self:st.exp?.self}; save(); logEv('explain_answer',`${u.id}|${v}`); box._edit=false; expRender(u); toast(T({ar:'اتسجّلت إجابتك ✔',en:'Answer saved ✔'})); aSay({v:142,ar:'برافو إنك كتبت بكلامك! قارن إجابتك بالإجابة النموذجية، وقيّم نفسك بصراحة ✍️',en:'Well done for writing it in your own words! Compare your answer with the model answer, and rate yourself honestly ✍️'},6500); };
 }
 function vUnit(id){
   const u=unitById(id), k=S.path||S.rec, p=PATHS[k], idx=UNITS.indexOf(u);
@@ -2234,7 +2234,7 @@ function vUnit(id){
 function vApply(){ const sec=UNITS.flatMap(u=>u.sections).find(s=>s.h.ar==='مواقف للتطبيق');
   if(!sec){ S.applied=true; save(); return vTest('post'); }
   logEv('apply_view','pre-posttest');
-  AFTER.push(()=>{ COACH.hide?.(); setTimeout(()=>aSay({ar:'قبل الاختبار البعدي: فكّر في الموقفين دول الأول، وبعدين افتح الإجابة 💡',en:'Before the post-test: think about these two situations first, then open the answers 💡'},6000),700); $('#apGo').onclick=()=>{ S.applied=true; save(); logEv('apply_done','pre-posttest'); render(); }; });
+  AFTER.push(()=>{ COACH.hide?.(); setTimeout(()=>aSay({v:138,ar:'قبل الاختبار البعدي، فكّر في الموقفين دول الأول، وبعدين افتح الإجابة 💡',en:'Before the post-test, think about these two situations first, then open the answers 💡'},6000),700); $('#apGo').onclick=()=>{ S.applied=true; save(); logEv('apply_done','pre-posttest'); render(); }; });
   return `<div class="banner"><div><h1>${T({ar:'قبل الاختبار البعدي: طبّق اللي اتعلمته',en:'Before the post-test: apply what you learned'})}</h1><p>${T({ar:'موقفين من الواقع. فكّر في كل موقف، وبعدين افتح الإجابة.',en:'Two real situations. Think about each one, then open the answer.'})}</p></div></div>
    <div class="card" style="margin-top:18px"><div class="section"><h2>${T(sec.h)}${sec.draft?reviewTag(true):''}</h2>${T(sec.b).replace(/\{\{art:(\w+)\}\}/g,(m,n)=>FIG[n]?FIG[n]():'')}</div></div>
    <div class="ctrls" style="margin-top:18px;justify-content:center"><button class="btn blue" id="apGo">${T({ar:'جاهز — ابدأ الاختبار البعدي',en:'Ready — start the post-test'})}</button></div>`;
@@ -2283,6 +2283,7 @@ function vReport(){
   const st=(t,c)=>!t?'—':(t.weak.includes(c)?`<span class="dot r">!</span>`:`<span class="dot g">✓</span>`);
   const still=post?post.weak:pre.weak.filter(c=>!S.fixed?.[c]);
   const chal=Object.values(S.chal||{}).filter(Boolean).length;
+  AFTER.push(()=>seeOnce('.card.deep',()=>aSay({v:143,ar:'ده مؤشر الفهم العميق. شوف أنهي جزء محتاج تقويه، ودوس على الزرار اللي جنبه 📊',en:'This is your deep-understanding index. See which part needs strengthening, and press the button next to it 📊'},6500)));
   return `<div class="banner"><div><h1>${T({ar:'تقرير تقدّمك',en:'Your progress report'})}</h1><p>${T({ar:'الحكم في القضية: إزاي اتطور فهمك للاتزان الكيميائي؟',en:'The verdict: how has your understanding of equilibrium developed?'})}</p></div></div>
    <div class="paths" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
     <div class="card" style="text-align:center"><b>${T({ar:'الاختبار القبلي',en:'Pre-test'})}</b>${ring(pre.score)}</div>
@@ -2326,7 +2327,7 @@ const GAMES=[
   {g:'lab',ico:'🔐',bg:'#f3eefc',t:{ar:'اهرب من مختبر الاتزان',en:'Escape the equilibrium lab'},d:{ar:'ألغاز علمية، ماتعديش للأوضة الجاية غير لما تحل اللغز.',en:'Science puzzles — solve each one to unlock the next room.'},tag:{ar:'حل المشكلات',en:'Problem solving'}}];
 const gSay=(t,ms=4500,force=false)=>{ if(CUR_ROUTE==='games') COACH.say(T(t),ms,{gap:force?0:2500,force,voice:t.v}); };
 const GINTRO={
-  cmap:{ar:'كل سهم بيربط مفهومين 🗺️ اختار كلمة الربط اللي تخلّي الجملة صح علميًا',en:'Each arrow links two concepts 🗺️ pick the phrase that makes it scientifically true'},
+  cmap:{v:139,ar:'كل سهم بيربط مفهومين 🗺️ اختار كلمة الربط اللي تخلّي الجملة صح علميًا',en:'Each arrow links two concepts 🗺️ pick the phrase that makes it scientifically true'},
   tf:{v:97,ar:'يلا بينا 🤖 اقرا العبارة كويس وقرّر: صح ولا غلط؟ وأنا هقولك ليه بعد كل إجابة',en:'Read each statement and decide: true or false? I’ll explain after every answer 🤖'},
   match:{v:98,ar:'دوّر على الكلمة المفتاحية في كل تعريف، هتوصّلك للمفهوم على طول 🔍',en:'Look for the key word in each description — it points to the concept 🔍'},
   wheel:{v:99,ar:'جاهز؟ 🎡 لفّ العجلة وأنا هشوف معاك هتقف على أنهي درس!',en:'Ready? 🎡 Spin and let’s see which lesson it lands on!'},
@@ -2369,7 +2370,7 @@ function gCmap(){ const box=gInner(); const opts=shuf([...CMAP.map(r=>r.l),...CM
       row.querySelector('.cmfb').innerHTML=v?`<div class="fb ${good?'ok':'no'}">${good?'✔ ':'✘ '+T({ar:'الصح: ',en:'Correct: '})+'<b>'+T(r.l)+'</b>. '}${T(r.x)}</div>`:`<div class="fb no">${T({ar:'لسه ما اخترتش. ',en:'Not chosen yet. '})}${T(r.x)}</div>`; });
     if(!checked){ checked=true; for(let i=0;i<ok;i++) gAdd(10); } S.games=S.games||{pts:0,ok:0}; S.games.cmapBest=Math.max(S.games.cmapBest||0,ok); save();
     box.querySelector('#cmRes').innerHTML=`<div class="fb ${ok===CMAP.length?'ok':'hint'}"><b>${ok}/${CMAP.length}</b> ${T({ar:'روابط صحيحة',en:'correct links'})}</div>`;
-    logEv('game_answer',`cmap:${ok}/${CMAP.length}`); gSay(ok===CMAP.length?{ar:'خريطة كاملة 🗺️🔥',en:'Full map 🗺️🔥'}:{ar:'راجع التفسير تحت كل رابط غلط وجرّب تاني 😊',en:'Read the explanation under each wrong link and try again 😊'},4000,true); };
+    logEv('game_answer',`cmap:${ok}/${CMAP.length}`); gSay(ok===CMAP.length?{v:140,ar:'خريطة كاملة! إنت كده رابط المفاهيم ببعض صح 🗺️🔥',en:'A full map! You’ve linked the concepts correctly 🗺️🔥'}:{v:141,ar:'راجع التفسير تحت كل رابط غلط، وجرّب تاني 😊',en:'Read the explanation under each wrong link, and try again 😊'},5000,true); };
 }
 function gTF(){ const box=gInner(); const qs=shuf(tfBank()).slice(0,8); let i=0, right=0, streak=0;
   const show=()=>{ if(i>=qs.length){ gSay(right>=6?{v:105,ar:`جبت ${right} من ${qs.length} 🔥 مستواك عالي! جرّب جولة كمان`,en:`${right}/${qs.length} 🔥 Great level! Try another round`}:{v:106,ar:`جبت ${right} من ${qs.length} 💪 الجولة الجاية هتبقى أحسن، وأنا معاك`,en:`${right}/${qs.length} 💪 Next round will be better`},6000,true); box.innerHTML=`<div class="gend"><div class="gbig">${right}/${qs.length}</div><p>${right>=6?T({ar:'تحفة! 🔥 فهمك للمفاهيم دي قوي',en:'Great! 🔥 Your understanding is strong'}):T({ar:'كويس! 💪 الجولة الجاية هتبقى أحسن',en:'Good! 💪 Next round will be better'})}</p><button class="btn blue" id="gAgain">🔄 ${T({ar:'جولة جديدة',en:'New round'})}</button></div>`; logEv('game_round','tf:'+right+'/'+qs.length); $('#gAgain').onclick=()=>gTF(); return; }
