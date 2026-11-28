@@ -49,5 +49,9 @@ An adaptive learning website for **Egyptian 3rd-year secondary chemistry — Che
 - Unit objectives were removed from the page at the owner's request (data stays in `UNIT_EXTRA.obj`, unused).
 - HI example in Unit 3 (approved by owner 2026-11-25): Kc = 50, illustrative concentrations chosen to give 50, **round final answers to one decimal place**, **Kc written without units**; quiz Q3c. Q and extra reactions stay hidden.
 - Unit story videos (AR/EN) live in `video/`; production files and scripts are outside the repo.
+- 2026-11-28 (new teacher PDF «تقرير متابعة مراحل إعداد الموديول»): drafted 3 student-content additions on `staging`, marked `draft:true` (shows a "pending approval" tag; `app.js` renders `s.draft → reviewTag(true)`): u1 «الانعكاسي وغير الانعكاسي» (Mg + 2HCl example), u2 first section «نظرية التصادم (معرفة سابقة)», u4 «المستويات الثلاثة للتمثيل الكيميائي» (NO₂/N₂O₄). NOT pushed — waiting for Arwa's approval; on approval remove the `draft:true` flags, rebuild, then push.
+- Mapping PDF lessons ↔ units: Lesson 1 ← u1 (reversible, dynamic, closed system) + u2 + u3; Lesson 2 ← u1 (Le Chatelier, concentration) + u4 + u5 + u6; Lesson 3 ← simulations + CHALLENGES + open lab. Note: transfer of learning (design basis 4.7) is only met in the enrichment path (CHALLENGES/open lab hidden for remedial/corrective).
+- Deferred to the next improvement cycle: essay/explanation questions with a 2/1/0 rubric, DOK classification of items, concept maps (fill-in linking words).
+- The presentation is owned by another session (v5, not in the repo): do NOT rebuild from docs/presentation/build.js.
 - Owner mentioned a possible **7th lesson** — content not received yet.
 - Pilot with students → analyse pre/post + usage from the Sheet (DBR evaluation cycle).
