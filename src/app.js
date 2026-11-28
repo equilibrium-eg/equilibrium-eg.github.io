@@ -577,7 +577,7 @@ function deepIndex(){
   const d2=PRETEST.filter(q=>q.dok===2);
   const app = post ? 2*d2.filter(q=>post.ans?.[q.id]===q.a).length/d2.length : null;
   const weak=pre.weak||[];
-  const mis = weak.length ? 2*weak.filter(c=>S.fixed?.[c]).length/weak.length : (post ? 2*(Object.keys(CONCEPTS).length-post.weak.length)/Object.keys(CONCEPTS).length : null);
+  const mis = !post ? null : weak.length ? 2*weak.filter(c=>!post.weak.includes(c)).length/weak.length : 2*(Object.keys(CONCEPTS).length-post.weak.length)/Object.keys(CONCEPTS).length;
   const best=S.games?.cmapBest; const link = best!=null ? 2*best/CMAP.length : null;
   const selfs=UNITS.map(u=>S.units?.[u.id]?.exp?.self).filter(v=>v!=null); const expl = selfs.length ? selfs.reduce((a,b)=>a+b,0)/selfs.length : null;
   const parts={app,mis,link,expl}; const have=Object.values(parts).filter(v=>v!=null);
