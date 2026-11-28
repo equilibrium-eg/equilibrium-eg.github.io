@@ -85,5 +85,31 @@ const KEYS = {
  c_ktemp:['k يتغير','قيمه k','تتغير k','k change'],
  c_pres:['ضغط','حجم','مكبس','مولات','pressure','volume','piston','moles'],
  c_kp:['kp','ضغط جزئي','ضغوط جزئيه','ضغط كلي','partial','total pressure'],
- c_cat:['حفاز','عامل مساعد','طاقه التنشيط','تنشيط','catalyst','activation']
+ c_cat:['حفاز','عامل مساعد','تنشيط','catalyst','activation']
+};
+
+/* Extra explainers for topics that are not diagnostic concepts (drafts, pending teacher approval) */
+const XTOPICS = {
+ x_irr:{u:'u1', ar:'التفاعل غير الانعكاسي (التام)', en:'Irreversible reactions',
+  s:{ar:'التفاعل غير الانعكاسي (التام) بيمشي في اتجاه واحد بس لحد ما المتفاعلات تخلص، غالبًا لأن ناتج بيخرج من حيز التفاعل كغاز بيتصاعد أو راسب. زي الماغنسيوم مع حمض الهيدروكلوريك في إناء مفتوح: الهيدروجين بيخرج من الإناء. والاتزان ميحصلش غير في تفاعل انعكاسي جوه نظام مغلق.',en:'An irreversible (complete) reaction goes one way only until the reactants are used up, usually because a product leaves as an escaping gas or a precipitate — e.g. magnesium with hydrochloric acid in an open container, where hydrogen escapes. Equilibrium happens only in a reversible reaction in a closed system.'},
+  q:{ar:'سؤال ليك: ليه الماغنسيوم مع الحمض في إناء مفتوح ميوصلش لاتزان؟',en:'Your turn: why does magnesium with acid in an open container not reach equilibrium?'}},
+ x_coll:{u:'u2', ar:'التصادم الفعّال', en:'Effective collisions',
+  s:{ar:'مش كل تصادم بين الجسيمات بيعمل تفاعل. التصادم الفعّال محتاج شرطين: الجسيمات يكون معاها طاقة تساوي أو أكبر من طاقة التنشيط، وتتصادم في اتجاه (وضع) مناسب. نظرية التصادم بتفسر سرعة التفاعل، ومبدأ لوشاتيليه بيفسر استجابة النظام المتزن، ومحدش فيهم بيغني عن التاني.',en:'Not every collision produces a reaction. An effective collision needs energy equal to or greater than the activation energy, and a suitable orientation. Collision theory explains reaction rate; Le Chatelier explains how an equilibrium system responds. Neither replaces the other.'},
+  q:{ar:'فكّر: لو جسيمين اتصادموا بطاقة كبيرة بس في اتجاه غير مناسب، هيحصل تفاعل؟',en:'Think: if two particles collide with plenty of energy but the wrong orientation, will they react?'}},
+ x_ea:{u:'u2', ar:'طاقة التنشيط', en:'Activation energy',
+  s:{ar:'طاقة التنشيط هي أقل طاقة لازمة عشان التفاعل يحصل. رفع درجة الحرارة بيزوّد متوسط الطاقة الحركية، فيزيد عدد الجسيمات اللي معاها طاقة التنشيط. والعامل الحفاز بيوفّر مسار بديل بطاقة تنشيط أقل.',en:'Activation energy is the minimum energy needed for the reaction to happen. Raising the temperature raises the average kinetic energy, so more particles have it; a catalyst provides an alternative pathway with lower activation energy.'},
+  q:{ar:'سؤال ليك: ليه رفع الحرارة بيسرّع التفاعل؟',en:'Your turn: why does raising the temperature speed up a reaction?'}},
+ x_ac:{u:'u2', ar:'المعقد النشط', en:'Activated complex',
+  s:{ar:'المعقد النشط حالة انتقالية طاقتها عالية بتتكوّن أثناء سير التفاعل، ومكانه عند قمة منحنى الطاقة.',en:'The activated complex is a high-energy transition state formed during the reaction; it sits at the top of the energy profile.'},
+  q:{ar:'في منحنى الطاقة: المعقد النشط بيكون فين؟',en:'On the energy profile, where is the activated complex?'}},
+ x_lvl:{u:'u4', ar:'المستويات الثلاثة للتمثيل الكيميائي', en:'Three levels of representation',
+  s:{ar:'نفس التفاعل بنفهمه على تلات مستويات: عياني (اللي بنشوفه، زي لون NO₂ البني)، وجسيمي (اللي بيحصل للجزيئات: كل جزيئين NO₂ بيكوّنوا جزيء N₂O₄ والعكس)، ورمزي (المعادلة 2NO₂ ⇌ N₂O₄ + حرارة). عشان تفهم أي اتزان صح، اربط التلاتة ببعض.',en:'We understand one reaction at three levels: macroscopic (what we see, e.g. the brown colour of NO₂), particulate (two NO₂ molecules form one N₂O₄ molecule and back) and symbolic (2NO₂ ⇌ N₂O₄ + heat). To understand any equilibrium properly, connect the three.'},
+  q:{ar:'لما لون أنبوبة NO₂ يغمق بالتسخين، إيه اللي بيحصل للجزيئات؟',en:'When an NO₂ tube darkens on heating, what happens to the molecules?'}}
+};
+const XKEYS = {
+ x_irr:['غير انعكاسي','غير الانعكاسي','تفاعل تام','التفاعل التام','irreversible','one direction','open container'],
+ x_coll:['تصادم','تصادمات','التصادم الفعال','collision','collide'],
+ x_ea:['طاقه التنشيط','طاقه تنشيط','activation energy'],
+ x_ac:['معقد نشط','المعقد النشط','activated complex','transition state'],
+ x_lvl:['عياني','جسيمي','رمزي','المستويات الثلاثه','المستويات التلاته','three levels','macroscopic','particulate','symbolic']
 };

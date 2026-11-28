@@ -112,3 +112,50 @@ i:{home:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 2 12h3v8h5v
    star:'<svg viewBox="0 0 24 24" width="26" fill="#f6c443"><path d="M12 2l3 7 7 .6-5.3 4.7L18.3 22 12 18l-6.3 4 1.6-7.7L2 9.6 9 9z"/></svg>',
    send:'<svg viewBox="0 0 24 24" width="20" fill="currentColor"><path d="M3 20l18-8L3 4v6l12 2-12 2z"/></svg>'}
 };
+
+/* Figures used inside unit sections via {{art:name}} (labels follow the current language) */
+const FIG = {
+collision:()=>{ const ar=LANG==='ar';
+  const A=(x,y)=>`<circle cx="${x}" cy="${y}" r="13" fill="#4a95f5" stroke="#1d5fc2" stroke-width="2"/>`, B=(x,y)=>`<circle cx="${x}" cy="${y}" r="13" fill="#f6a04d" stroke="#d9771f" stroke-width="2"/>`;
+  const arr=(x1,y,x2,c='#5b6b82')=>`<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="${c}" stroke-width="2.5"/><path d="M${x2} ${y} l${x2>x1?-8:8} -5 v10z" fill="${c}"/>`;
+  const panel=(ox,ok)=>`<g transform="translate(${ox} 0)"><rect x="4" y="4" width="302" height="222" rx="16" fill="${ok?'#e8f7ef':'#fdecec'}" stroke="${ok?'#15a46d':'#e0474c'}" stroke-width="2"/>
+   <text x="155" y="32" text-anchor="middle" font-size="15" font-weight="800" fill="${ok?'#0d8a5b':'#c53030'}">${ok?T({ar:'تصادم فعّال',en:'Effective collision'}):T({ar:'تصادم غير فعّال',en:'Ineffective collision'})}</text>
+   ${A(38,88)}${A(64,88)}${arr(84,88,112)}
+   ${ok?B(222,88)+B(248,88):B(240,74)+B(240,100)}${ok?arr(202,88,178):arr(222,88,196)}
+   <text x="155" y="128" text-anchor="middle" font-size="12" fill="#5b6b82">${ok?T({ar:'طاقة كافية + اتجاه مناسب',en:'enough energy + right orientation'}):T({ar:'اتجاه غير مناسب',en:'wrong orientation'})}</text>
+   <line x1="155" y1="138" x2="155" y2="160" stroke="#5b6b82" stroke-width="2.5"/><path d="M155 166 l-5 -8 h10z" fill="#5b6b82"/>
+   ${ok?A(96,188)+B(122,188)+A(188,188)+B(214,188):A(66,188)+A(92,188)+arr(46,188,22)+B(222,176)+B(222,202)+arr(244,188,268)}
+   <text x="155" y="219" text-anchor="middle" font-size="12" font-weight="700" fill="${ok?'#0d8a5b':'#c53030'}">${ok?T({ar:'تتكوّن نواتج',en:'products form'}):T({ar:'ترتد بدون تفاعل',en:'they bounce apart, no reaction'})}</text></g>`;
+  return `<figure class="artfig" role="img" aria-label="${T({ar:'رسم توضيحي: تصادم فعّال بطاقة كافية واتجاه مناسب يكوّن نواتج، وتصادم غير فعّال باتجاه غير مناسب ترتد فيه الجسيمات بدون تفاعل.',en:'Illustration: an effective collision with enough energy and the right orientation forms products; an ineffective collision with the wrong orientation bounces apart with no reaction.'})}"><svg viewBox="0 0 640 232" width="100%" aria-hidden="true" direction="ltr" font-family="Cairo,Inter,sans-serif">${ar?panel(330,true)+panel(4,false):panel(4,true)+panel(330,false)}</svg><figcaption>${T({ar:'رسم توضيحي — جسيمات عامة، وليس تفاعلًا بعينه.',en:'Illustration — generic particles, not a specific reaction.'})}</figcaption></figure>`; },
+energyEa:()=>`<figure class="artfig" role="img" aria-label="${T({ar:'منحنى طاقة: من المتفاعلات تصعد الطاقة حتى قمة المعقد النشط، والفرق بين المتفاعلات والقمة هو طاقة التنشيط، ثم تهبط إلى النواتج.',en:'Energy profile: energy rises from the reactants to the peak (activated complex); the gap from reactants to the peak is the activation energy; then it falls to the products.'})}"><svg viewBox="0 0 420 260" width="100%" aria-hidden="true" direction="ltr" font-family="Cairo,Inter,sans-serif" style="background:#fff;border:1px solid var(--line);border-radius:14px">
+ <line x1="40" y1="20" x2="40" y2="236" stroke="#9fb0c8" stroke-width="2"/><line x1="40" y1="236" x2="406" y2="236" stroke="#9fb0c8" stroke-width="2"/>
+ <text x="14" y="130" font-size="12" fill="#5b6b82" transform="rotate(-90 14 130)">${T({ar:'الطاقة',en:'Energy'})}</text><text x="400" y="252" font-size="12" fill="#5b6b82" text-anchor="end">${T({ar:'مسار التفاعل',en:'Reaction path'})}</text>
+ <path d="M50 170 H122 C166 170 176 52 210 52 C250 52 260 195 310 195 H400" fill="none" stroke="#1d5fc2" stroke-width="3.5"/>
+ <circle cx="210" cy="52" r="6" fill="#6a44c2"/><text x="210" y="38" text-anchor="middle" font-size="13" font-weight="800" fill="#6a44c2">${T({ar:'المعقد النشط',en:'Activated complex'})}</text>
+ <line x1="64" y1="170" x2="64" y2="60" stroke="#e0474c" stroke-width="2"/><path d="M64 54 l-5 9 h10z" fill="#e0474c"/><path d="M64 176 l-5 -9 h10z" fill="#e0474c"/>
+ <line x1="64" y1="52" x2="204" y2="52" stroke="#e0474c" stroke-width="1.2" stroke-dasharray="4 4"/>
+ <text x="72" y="108" font-size="13" font-weight="800" fill="#e0474c">Ea</text><text x="72" y="126" font-size="12" font-weight="700" fill="#e0474c">${T({ar:'طاقة التنشيط',en:'Activation'})}</text>${LANG==='ar'?'':'<text x="72" y="141" font-size="12" font-weight="700" fill="#e0474c">energy</text>'}
+ <text x="52" y="192" font-size="12" fill="#1c2a3f">${T({ar:'المتفاعلات',en:'Reactants'})}</text><text x="330" y="187" font-size="12" fill="#1c2a3f">${T({ar:'النواتج',en:'Products'})}</text></svg>
+ <figcaption>${T({ar:'منحنى توضيحي لتفاعل عام.',en:'Illustrative profile for a generic reaction.'})}</figcaption></figure>`,
+hiChart:()=>{ const X=t=>50+t*68, Y=c=>220-c*118.75;
+  const h2=[1,.6,.35,.24,.22,.22], hi=[0,.8,1.3,1.52,1.56,1.56];
+  const line=(d,c,dash)=>`<polyline points="${d.map((v,t)=>X(t)+','+Y(v)).join(' ')}" fill="none" stroke="${c}" stroke-width="3" ${dash?'stroke-dasharray="7 5"':''}/>`+d.map((v,t)=>`<circle cx="${X(t)}" cy="${Y(v)}" r="4" fill="${c}"/>`).join('');
+  const yt=[0,.4,.8,1.2,1.6].map(v=>`<line x1="46" y1="${Y(v)}" x2="400" y2="${Y(v)}" stroke="#eef2f8"/><text x="42" y="${Y(v)+4}" font-size="11" fill="#5b6b82" text-anchor="end">${v}</text>`).join('');
+  const xt=[0,1,2,3,4,5].map(t=>`<text x="${X(t)}" y="236" font-size="11" fill="#5b6b82" text-anchor="middle">${t}</text>`).join('');
+  return `<figure class="artfig" role="img" aria-label="${T({ar:'رسم بياني من بيانات الجدول: تركيز H₂ و I₂ يقل من 1.00 إلى 0.22، وتركيز HI يزيد من صفر إلى 1.56، ومن الدقيقة 4 تثبت التركيزات.',en:'Chart of the table data: [H₂] and [I₂] fall from 1.00 to 0.22, [HI] rises from 0 to 1.56, and from minute 4 the concentrations stay constant.'})}"><svg viewBox="0 0 420 290" width="100%" aria-hidden="true" direction="ltr" font-family="Cairo,Inter,sans-serif" style="background:#fff;border:1px solid var(--line);border-radius:14px">
+   ${yt}${xt}<line x1="50" y1="220" x2="400" y2="220" stroke="#9fb0c8" stroke-width="2"/><line x1="50" y1="20" x2="50" y2="220" stroke="#9fb0c8" stroke-width="2"/>
+   <line x1="${X(4)}" y1="24" x2="${X(4)}" y2="220" stroke="#6a44c2" stroke-width="1.5" stroke-dasharray="4 4"/><text x="${X(4)-4}" y="20" font-size="11" font-weight="700" fill="#6a44c2" text-anchor="end">${T({ar:'الاتزان',en:'equilibrium'})}</text>
+   ${line(h2,'#1d5fc2',false)}${line(hi,'#15a46d',true)}
+   <text x="226" y="254" font-size="12" fill="#5b6b82" text-anchor="middle">${T({ar:'الزمن (دقيقة)',en:'Time (min)'})}</text>
+   <text x="12" y="120" font-size="12" fill="#5b6b82" transform="rotate(-90 12 120)" text-anchor="middle">mol/L</text>
+   <line x1="110" y1="276" x2="134" y2="276" stroke="#1d5fc2" stroke-width="3"/><text x="140" y="280" font-size="12" fill="#1c2a3f">[H₂] = [I₂]</text>
+   <line x1="250" y1="276" x2="274" y2="276" stroke="#15a46d" stroke-width="3" stroke-dasharray="7 5"/><text x="280" y="280" font-size="12" fill="#1c2a3f">[HI]</text></svg>
+   <figcaption>${T({ar:'بيانات توضيحية — نفس أرقام الجدول.',en:'Illustrative data — the same numbers as the table.'})}</figcaption></figure>`; },
+levels:()=>{ const ar=LANG==='ar';
+  const box=(i,title,inner)=>{ const x=ar?(436-i*214):(4+i*214); return `<g transform="translate(${x} 0)"><rect x="0" y="4" width="200" height="196" rx="16" fill="#f4f7fd" stroke="#dbe6f5" stroke-width="2"/><text x="100" y="30" text-anchor="middle" font-size="14" font-weight="800" fill="#1b3358">${title}</text>${inner}</g>`; };
+  const no2=(x,y)=>`<circle cx="${x}" cy="${y}" r="9" fill="#4a95f5"/><circle cx="${x-12}" cy="${y+9}" r="7" fill="#e0474c"/><circle cx="${x+12}" cy="${y+9}" r="7" fill="#e0474c"/>`;
+  const tube=`<rect x="80" y="48" width="40" height="112" rx="20" fill="#fff" stroke="#9fb0c8" stroke-width="2.5"/><rect x="83" y="84" width="34" height="73" rx="17" fill="#b5651d" opacity=".75"/><rect x="74" y="44" width="52" height="10" rx="4" fill="#9fb0c8"/><text x="100" y="184" text-anchor="middle" font-size="12" fill="#5b6b82">${T({ar:'لون بني',en:'brown colour'})}</text>`;
+  const parts=`${no2(42,82)}${no2(42,122)}<text x="96" y="108" text-anchor="middle" font-size="22" fill="#1b3358">⇌</text><line x1="130" y1="96" x2="170" y2="96" stroke="#1b3358" stroke-width="3"/>${no2(130,96)}${no2(170,96)}<text x="42" y="160" text-anchor="middle" font-size="12" fill="#5b6b82">2NO₂</text><text x="150" y="160" text-anchor="middle" font-size="12" fill="#5b6b82">N₂O₄</text><text x="100" y="184" text-anchor="middle" font-size="12" fill="#5b6b82">${T({ar:'جزيئات',en:'molecules'})}</text>`;
+  const sym=`<text x="100" y="98" text-anchor="middle" font-size="15" font-weight="700" fill="#1c2a3f" direction="ltr">2NO₂(g) ⇌ N₂O₄(g)</text><text x="74" y="124" text-anchor="middle" font-size="15" font-weight="700" fill="#1c2a3f">+</text><text x="106" y="124" text-anchor="middle" font-size="14" font-weight="700" fill="#1c2a3f">${T({ar:'حرارة',en:'heat'})}</text><text x="100" y="184" text-anchor="middle" font-size="12" fill="#5b6b82">${T({ar:'معادلة',en:'equation'})}</text>`;
+  return `<figure class="artfig" role="img" aria-label="${T({ar:'المستويات الثلاثة لنفس التفاعل: عياني (أنبوبة لونها بني)، وجسيمي (جزيئان NO₂ يكوّنان جزيء N₂O₄ والعكس)، ورمزي (المعادلة 2NO₂ ⇌ N₂O₄ + حرارة).',en:'Three levels of the same reaction: macroscopic (a brown tube), particulate (two NO₂ molecules form one N₂O₄ molecule and back), symbolic (the equation 2NO₂ ⇌ N₂O₄ + heat).'})}"><svg viewBox="0 0 640 206" width="100%" aria-hidden="true" direction="ltr" font-family="Cairo,Inter,sans-serif">${box(0,T({ar:'عياني',en:'Macroscopic'}),tube)}${box(1,T({ar:'جسيمي',en:'Particulate'}),parts)}${box(2,T({ar:'رمزي',en:'Symbolic'}),sym)}</svg></figure>`; }
+};

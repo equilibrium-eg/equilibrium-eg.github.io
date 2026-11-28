@@ -530,7 +530,7 @@ function vUnit(id){
   return `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><button class="btn ghost sm" onclick="go('path')">${LANG==='ar'?'→':'←'} ${T(p.name)}</button><button class="btn ghost sm" onclick="askAbout()">${ART.i.help.replace('<svg','<svg width="18"')} ${T({ar:'اسأل Acquire عن الدرس ده',en:'Ask Acquire about this lesson'})}</button></div>
    <div class="banner" style="margin-top:14px;justify-content:flex-start;text-align:start"><span class="n" style="background:var(--${u.color});color:#fff;width:52px;height:52px;border-radius:16px;display:inline-flex;align-items:center;justify-content:center;font-size:1.5rem;font-weight:900;flex:none">${u.n}</span><div><h1 style="font-size:1.6rem">${T(u.t)}</h1><p>${T(u.goal)}</p></div></div>
    ${unitVideo(u)}
-   <div class="card" style="margin-top:18px">${u.sections.map(s=>`<div class="section"><h2>${T(s.h)}${s.review?reviewTag():''}${s.draft?reviewTag(true):''}</h2>${T(s.b)}</div>`).join('')}</div>
+   <div class="card" style="margin-top:18px">${u.sections.map(s=>`<div class="section"><h2>${T(s.h)}${s.review?reviewTag():''}${s.draft?reviewTag(true):''}</h2>${T(s.b).replace(/\{\{art:(\w+)\}\}/g,(m,n)=>FIG[n]?FIG[n]():'')}</div>`).join('')}</div>
    <div class="section"><h2>${T({ar:'جرّب بنفسك',en:'Try it yourself'})}</h2>${u.sims.map(s=>`<div id="sim-${s}"></div>`).join('')}</div>
    <div class="card"><h2 style="margin-top:0">${T({ar:'انتبه من الأخطاء الشائعة',en:'Watch out for common misconceptions'})}</h2>${u.mis.map(m=>`<div class="mis"><div class="w">✘ ${T(m.w)}</div><div class="r">✔ ${T(m.r)}</div></div>`).join('')}</div>
    <div class="card" style="margin-top:18px"><h2 style="margin-top:0">${k==='sup'?T({ar:'إعادة التقييم',en:'Reassessment'}):T({ar:'اختبر نفسك',en:'Check yourself'})}</h2><div id="uq"></div></div>
@@ -828,15 +828,16 @@ function drawMsgs(){ const m=$('#msgs'); if(!m)return;
 function userSay(t){CHAT.push({me:true,t});drawMsgs();logEv('chat_question',t)}
 function botSay(html){CHAT.push({me:false,t:chem(html),dir:LANG==='en'?'ltr':'rtl'});drawMsgs()}
 const actBtn=(act,label)=>`<button class="btn ghost sm chatact" data-act="${act}">${label}</button>`;
-const conceptChips=list=>`<div class="ctrls">${list.map(c=>actBtn('concept:'+c,T(CONCEPTS[c]))).join('')}</div>`;
+const conceptChips=list=>`<div class="ctrls">${list.map(c=>actBtn('concept:'+c,T(CONCEPTS[c]||XTOPICS[c]))).join('')}</div>`;
 function openChat(){ $('#chat').classList.add('open'); setTimeout(()=>$('#chi')?.focus(),50); logEv('chat_open',CUR_ROUTE); }
 function closeChat(){ $('#chat')?.classList.remove('open'); }
 function toggleChat(){ $('#chat').classList.contains('open')?closeChat():openChat(); }
 function askAbout(qid){ openChat(); if(qid){CTX.q=qid; const q=qById(qid); botSay(T({ar:'خلّينا نفكر سوا في السؤال ده:',en:'Let’s think about this question together:'})+`<br><i>${T(q.q)}</i><div class="ctrls">${actBtn('hint:'+qid,'💡 '+T({ar:'تلميح',en:'Hint'}))}</div>`)} else if(/^u[1-6]$/.test(CUR_ROUTE)) botDo('simple'); }
 function inTest(){return ['pretest','posttest'].includes(CUR_ROUTE)}
 function currentConcepts(){ const u=/^u[1-6]$/.test(CUR_ROUTE)?CUR_ROUTE:null; return u?Object.keys(CONCEPTS).filter(c=>CONCEPTS[c].u===u):Object.keys(CONCEPTS); }
-function explain(c){ const e=EXPLAIN[c], u=unitById(CONCEPTS[c].u);
-  botSay(`<b>${T(CONCEPTS[c])}</b><br>${T(e.s)}<br><br>${T(e.q)}<div class="ctrls">${CUR_ROUTE!==u.id?actBtn('go:'+u.id,T({ar:'افتح الدرس ',en:'Open lesson '})+u.n+' ←'):''}</div>`); logEv('acquire_explain',c); }
+const TOPIC=c=>CONCEPTS[c]||XTOPICS[c];
+function explain(c){ const e=EXPLAIN[c]||XTOPICS[c], u=unitById(TOPIC(c).u);
+  botSay(`<b>${T(TOPIC(c))}</b><br>${T(e.s)}<br><br>${T(e.q)}<div class="ctrls">${CUR_ROUTE!==u.id?actBtn('go:'+u.id,T({ar:'افتح الدرس ',en:'Open lesson '})+u.n+' ←'):''}</div>`); logEv('acquire_explain',c); }
 function giveHint(qid){ const q=qById(qid), H=HINTS[qid]?.h||[]; const l=(CTX.lvl[qid]||0)+1; CTX.lvl[qid]=l;
   if(l<=H.length) botSay(`<b>${T({ar:'تلميح',en:'Hint'})} ${l}:</b> ${T(H[l-1])}<div class="ctrls">${actBtn('hint:'+qid,l<H.length?'💡 '+T({ar:'تلميح تاني',en:'Another hint'}):'👀 '+T({ar:'اعرض الحل',en:'Show solution'}))}</div>`);
   else botSay(`<b>${T({ar:'الحل:',en:'Solution:'})}</b> ${T(q.o[q.a])}<br>${T(q.x)}<br>${T({ar:'جرّب تشرح لنفسك ليه ده الصح قبل ما تكمل 👌',en:'Try explaining to yourself why this is right before moving on 👌'})}`);
@@ -864,7 +865,7 @@ function botInner(kind,arg){
   if(/تلميح|hint|ساعدني|مش عارف|مش فاهم السؤال|help/.test(t) && CTX.q) return botInner('hint');
   if(/غلط|خطا|wrong/.test(t)) return botInner('why');
   if(/نشاط|ضعف|activity|weak/.test(t)) return botInner('act');
-  const score={}; Object.entries(KEYS).forEach(([c,ks])=>ks.forEach(k=>{if(t.includes(norm(k)))score[c]=(score[c]||0)+k.length}));
+  const score={}; Object.entries({...KEYS,...XKEYS}).forEach(([c,ks])=>ks.forEach(k=>{if(t.includes(norm(k)))score[c]=(score[c]||0)+k.length}));
   const best=Object.entries(score).sort((a,b)=>b[1]-a[1]);
   if(best.length){ explain(best[0][0]); if(best[1]&&best[1][1]>=best[0][1]*.6) botSay(T({ar:'ممكن كمان يهمك:',en:'You may also want:'})+conceptChips([best[1][0]])); return; }
   if(/اشرح|ابسط|مش فاهم|explain|simpl|understand/.test(t)) return botInner('simple');
