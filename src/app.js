@@ -603,7 +603,7 @@ function deepCard(){
   const bar=([k,name,act])=>{ const v=P[k]; const btn=(v==null||v<1)?`<button class="btn ghost sm" onclick="deepGo('${k}')">${T(act)} ${LANG==='ar'?'←':'→'}</button>`:'';
     return `<div class="dirow"><div class="dih"><b>${T(name)}</b>${k==='expl'?` <span class="muted">${T({ar:'(تقييم ذاتي)',en:'(self-rated)'})}</span>`:''}<span class="div"><bdi dir="ltr">${v==null?'':v.toFixed(1)+' / 2'}</bdi></span></div>
       ${v==null?`<div class="muted" style="font-size:.88rem">${T({ar:'لم يُقَس بعد',en:'Not measured yet'})}</div>`:`<div class="bar"><i style="width:${v/2*100}%;background:${zone(v).c}"></i></div>`}${btn?`<div style="margin-top:6px">${btn}</div>`:''}</div>`; };
-  return `<div class="card deep" style="margin-top:20px"><h2 style="margin-top:0">${T({ar:'مؤشر الفهم العميق',en:'Deep-understanding index'})}${reviewTag(true)}</h2>
+  return `<div class="card deep" style="margin-top:20px"><h2 style="margin-top:0">${T({ar:'مؤشر الفهم العميق',en:'Deep-understanding index'})}</h2>
    <p class="muted" style="margin-top:-6px">${T({ar:'مؤشر تقريبي يساعدك على معرفة مستواك؛ التقييم النهائي من معلمتك.',en:'An approximate indicator to help you see where you are; your teacher gives the final assessment.'})}</p>
    <div class="dgrid"><div class="dgauge">${FIG.gauge(d.total, z?T(z):'')}${d.total==null?`<p class="muted" style="text-align:center">${T({ar:'محتاج تكمل أنشطة أكتر عشان المؤشر يظهر.',en:'Complete more activities for the index to appear.'})}</p>`:''}</div>
    <div class="dbars">${rows.map(bar).join('')}</div></div></div>`;
@@ -653,7 +653,7 @@ const GAMES=[
   {g:'match',ico:'🔗',bg:'#eaf1fe',t:{ar:'طابق واكسب',en:'Match & win'},d:{ar:'وصّل كل مفهوم علمي بتعريفه بأقل عدد محاولات.',en:'Match each concept to its description in as few tries as possible.'},tag:{ar:'مراجعة سريعة',en:'Quick review'}},
   {g:'wheel',ico:'🎡',bg:'#e3f6f6',t:{ar:'عجلة الحظ الكيميائية',en:'Chemistry wheel'},d:{ar:'لفّ العجلة، تقف على درس، وجاوب سؤال منه.',en:'Spin the wheel, land on a lesson, answer a question from it.'},tag:{ar:'تحدي سريع',en:'Quick challenge'}},
   {g:'kc',ico:'🧩',bg:'#fff4e0',t:{ar:'رتّب معادلتك',en:'Build the expression'},d:{ar:'رتّب البطاقات عشان تبني تعبير ثابت الاتزان صح.',en:'Arrange cards to build the equilibrium-constant expression.'},tag:{ar:'تحدي التفكير',en:'Thinking'}},
-  {g:'cmap',ico:'🗺️',bg:'#eef7e6',draft:true,t:{ar:'كمّل خريطة المفاهيم',en:'Complete the concept map'},d:{ar:'اختار كلمة الربط الصح بين كل مفهومين، وشوف التفسير.',en:'Pick the right linking phrase between each pair of concepts, then see why.'},tag:{ar:'ربط المفاهيم',en:'Linking concepts'}},
+  {g:'cmap',ico:'🗺️',bg:'#eef7e6',t:{ar:'كمّل خريطة المفاهيم',en:'Complete the concept map'},d:{ar:'اختار كلمة الربط الصح بين كل مفهومين، وشوف التفسير.',en:'Pick the right linking phrase between each pair of concepts, then see why.'},tag:{ar:'ربط المفاهيم',en:'Linking concepts'}},
   {g:'lab',ico:'🔐',bg:'#f3eefc',t:{ar:'اهرب من مختبر الاتزان',en:'Escape the equilibrium lab'},d:{ar:'ألغاز علمية، ماتعديش للأوضة الجاية غير لما تحل اللغز.',en:'Science puzzles — solve each one to unlock the next room.'},tag:{ar:'حل المشكلات',en:'Problem solving'}}];
 const gSay=(t,ms=4500,force=false)=>{ if(CUR_ROUTE==='games') COACH.say(T(t),ms,{gap:force?0:2500,force,voice:t.v}); };
 const GINTRO={
@@ -688,7 +688,7 @@ const CMAP=[
  {a:{ar:'العامل الحفاز',en:'A catalyst'},l:{ar:'يسرّع الوصول للاتزان دون أن يغير',en:'speeds up reaching equilibrium without changing'},b:{ar:'موضع الاتزان وقيمة Kc',en:'the equilibrium position and Kc'},x:{ar:'الحفاز يخفض طاقة التنشيط للاتجاهين بنفس المقدار.',en:'A catalyst lowers both activation energies by the same amount.'}}];
 const CMAP_EXTRA=[{ar:'يوقف',en:'stops'},{ar:'يزيد قيمة',en:'increases the value of'}];
 function gCmap(){ const box=gInner(); const opts=shuf([...CMAP.map(r=>r.l),...CMAP_EXTRA]); let checked=false;
-  box.innerHTML=`<p class="muted">${T({ar:'اختار كلمة الربط المناسبة لكل سهم، وبعدين دوس «صحّح».',en:'Choose the right linking phrase for each arrow, then press “Check”.'})}${reviewTag(true)}</p>
+  box.innerHTML=`<p class="muted">${T({ar:'اختار كلمة الربط المناسبة لكل سهم، وبعدين دوس «صحّح».',en:'Choose the right linking phrase for each arrow, then press “Check”.'})}</p>
    <div class="cmap">${CMAP.map((r,k)=>`<div class="cmrow" data-k="${k}"><span class="cmn">${T(r.a)}</span><span class="cma">${LANG==='ar'?'←':'→'}</span>
      <label class="sr" for="cm${k}">${T({ar:'كلمة الربط',en:'Linking phrase'})} ${k+1}</label><select id="cm${k}"><option value="">— ${T({ar:'اختار',en:'choose'})} —</option>${opts.map(o=>`<option value="${esc(o.ar)}">${T(o)}</option>`).join('')}</select>
      <span class="cma">${LANG==='ar'?'←':'→'}</span><span class="cmn">${T(r.b)}</span><div class="cmfb"></div></div>`).join('')}</div>

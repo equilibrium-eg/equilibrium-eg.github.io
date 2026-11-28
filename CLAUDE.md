@@ -65,4 +65,5 @@ An adaptive learning website for **Egyptian 3rd-year secondary chemistry — Che
 - Next improvement cycle (not now): real drag-and-drop, a real lab-experiment video, measuring affective objectives.
 - The presentation is owned by another session (v5, not in the repo): do NOT rebuild from docs/presentation/build.js.
 - Owner mentioned a possible **7th lesson** — content not received yet.
+- 2026-11-29: the teacher APPROVED all review-additions content (6 sections, figures, quiz items Q1d/Q2c/Q3d/Q4c, «فسّر بكلامك», concept-map game, the apply step before the post-test, the deep-understanding index). All `draft:true` flags removed and merged into `main`. The `draft` mechanism stays in app.js for future drafts.
 - Pilot with students → analyse pre/post + usage from the Sheet (DBR evaluation cycle).
