@@ -91,6 +91,7 @@ function nav(){
   <div class="navlinks">${USER?`<button class="hamb" id="hamb" onclick="toggleMenu(event)" aria-label="menu" aria-expanded="false" aria-controls="navmenu"><span class="hb-i">☰</span></button>
    <div class="navmenu" id="navmenu" role="menu">
     <button role="menuitem" onclick="menuGo(()=>go('dashboard'))">${ART.i.home}<span>${T({ar:'الرئيسية',en:'Home'})}</span></button>
+    <button role="menuitem" onclick="menuGo(()=>go('goals'))"><span aria-hidden="true" style="width:20px;text-align:center">🎯</span><span>${T({ar:'أهداف الوحدة',en:'Module goals'})}</span></button>
     <button role="menuitem" onclick="menuGo(()=>go('report'))">${ART.i.chart}<span>${T({ar:'نتائجك',en:'Results'})}</span></button>
     <button role="menuitem" onclick="menuGo(()=>go('games'))"><span class="mi-emo">🎮</span><span>${T({ar:'ساحة الألعاب',en:'Game zone'})}</span></button>
     <button role="menuitem" onclick="menuGo(openChat)">${ART.i.help}<span>${T({ar:'المساعدة',en:'Help'})}</span></button>
@@ -127,10 +128,10 @@ let cleanups=[];
 function render(){
   cleanups.forEach(f=>{try{f()}catch(e){}}); cleanups=[];
   let r=(location.hash||'').slice(1)||'login';
-  if(!USER && r!=='login') r='login';
+  if(!USER && !['login','teacher'].includes(r)) r='login';
   if(USER && r==='login') r=S.pre?'dashboard':'welcome';
-  if(USER && !S.pre && !['welcome','pretest'].includes(r)) r='welcome';
-  const V={login:vLogin, welcome:vWelcome, pretest:()=>(S.att?.pre||S.pre||Object.keys(S.drafts?.pre?.ans||{}).length)?vTest('pre'):vAttitude('pre'), posttest:()=>(S.applied||Object.keys(S.drafts?.post?.ans||{}).length)?vTest('post'):vApply(), dashboard:vDash, path:vPath, report:()=>(S.post&&!S.att?.post)?vAttitude('post'):vReport(), games:vGames};
+  if(USER && !S.pre && !['welcome','pretest','goals','teacher'].includes(r)) r='welcome';
+  const V={login:vLogin, welcome:vWelcome, pretest:()=>(S.att?.pre||S.pre||Object.keys(S.drafts?.pre?.ans||{}).length)?vTest('pre'):vAttitude('pre'), posttest:()=>(S.applied||Object.keys(S.drafts?.post?.ans||{}).length)?vTest('post'):vApply(), dashboard:vDash, path:vPath, report:()=>(S.post&&!S.att?.post)?vAttitude('post'):vReport(), games:vGames, teacher:vTeacher, goals:vGoals};
   const html = /^u[1-6]$/.test(r) ? vUnit(r) : (V[r]||vDash)();
   $('#app').innerHTML = nav() + `<main class="wrap" id="main">${chem(html)}</main>`;
   $('#fabWrap').style.display = USER?'':'none';
@@ -282,7 +283,7 @@ function vWelcome(){
     <h2 style="margin:0">${T({ar:'مهمتك: تحقيق في الاتزان الكيميائي',en:'Your mission: investigate chemical equilibrium'})}</h2>
     <p>${T({ar:'التفاعل الكيميائي المتزن "متهم" بأنه بيقاوم أي تغيير يحصل له. مهمتك تحقق في القضية: هتشوف إزاي النظام المتزن بيرد لما نغير التركيز أو الحرارة أو الضغط، وفي الآخر تصدر حكمك العلمي.',en:'An equilibrium system is "accused" of resisting every change. Your job: investigate how it responds when we change concentration, temperature or pressure — then give your scientific verdict.'})}</p>
     <p class="muted">${T({ar:'تحقق ← توقّع ← نمذجة ← حساب ← تطبيق ← تقييم ← الحكم',en:'Investigate → Predict → Model → Calculate → Apply → Assess → Verdict'})}</p></div></div>
-    <h3>${T({ar:'هتقدر في آخر الرحلة:',en:'By the end you will be able to:'})}</h3><ul class="kp">${obj.map(o=>`<li>${T(o)}</li>`).join('')}</ul>
+    <h3>${T({ar:'هتقدر في آخر الرحلة:',en:'By the end you will be able to:'})}</h3><ul class="kp">${obj.map(o=>`<li>${T(o)}</li>`).join('')}</ul><p style="margin-top:-4px"><a href="#goals">🎯 ${T({ar:'اعرض أهداف الوحدة كاملة',en:'See all module goals'})}</a>${reviewTag(true)}</p>
     <div class="axes">${axes.map(a=>`<div style="background:var(--${a.c}Soft)"><b>${T(a.h)}</b><div class="muted">${T(a.b)}</div></div>`).join('')}</div>
     <div class="predict">${T({ar:'الخطوة الجاية: اختبار تشخيصي قصير (14 سؤال) عشان نعرف نقطة انطلاقك. مفيش درجات عليه — هو بس بيحدد المسار الأنسب ليك.',en:'Next: a short diagnostic (14 questions) to find your starting point. It is not graded — it only picks the best path for you.'})}</div>
     <div style="text-align:center;margin-top:14px"><button class="btn blue" id="startDx" onclick="go('pretest')">${T({ar:'ابدأ الاختبار التشخيصي',en:'Start the diagnostic test'})} ${ART.i.play}</button>
@@ -386,7 +387,7 @@ function vTest(kind){
       PRETEST.forEach(q=>{ if(ans[q.id]===q.a) ok++; else wrong.add(q.c)});
       const score=Math.round(ok/PRETEST.length*100), weak=[...wrong];
       const skipped=PRETEST.filter(q=>ans[q.id]==null).map(q=>q.id);
-      const det=PRETEST.map(q=>q.id+':'+(ans[q.id]==null?'skipped':ans[q.id]===q.a?'1':'0')).join(',');
+      const det=PRETEST.map(q=>q.id+':'+(ans[q.id]==null?'skipped':ans[q.id]===q.a?'1':'0')).join(',')+' | ans='+PRETEST.map(q=>q.id+':'+(ans[q.id]==null?'-':'ABCDEF'[ans[q.id]])).join(',');
       const sum=`score=${score}% | correct=${ok} | wrong=${PRETEST.length-ok-skipped.length} | skipped=${skipped.length}`;
       if(kind==='pre'){ S.pre={score,ans,weak,skipped,at:new Date().toISOString()}; S.path=null; S.justPre=true; S.rec=pathFor(score); save(); logEv('pretest_complete',`${sum} | recommended=${S.rec} | weak=${weak.join(';')} | ${det}`); go('dashboard'); }
       else { S.post={score,ans,weak,skipped,at:new Date().toISOString()}; save(); logEv('posttest_complete',`${sum} | pre=${S.pre.score}% | weak=${weak.join(';')} | ${det}`); go('report'); } };
@@ -501,9 +502,10 @@ function vqAttach(u){ const v=document.querySelector('.uvid video'), w=document.
         <button class="btn blue" style="margin-top:10px">▶ ${T({ar:'كمّل الفيديو',en:'Continue the video'})}</button>`;
       o.querySelector('.vq-f .btn').onclick=()=>{ o.remove(); v.play(); }; }); }
 }
-function unitObjectives(u){ const x=(typeof UNIT_EXTRA!=='undefined')&&UNIT_EXTRA[u.id]; if(!x) return '';
-  return `<div class="card" style="margin-top:18px"><h2 style="margin-top:0">🎯 ${T({ar:'بعد المحور ده هتقدر:',en:'After this unit you will be able to:'})}</h2>
-   <ol class="objs" style="--c:var(--${u.color})">${x.obj.map((o,i)=>`<li><b>${i+1}</b><span>${chem(T(o))}</span></li>`).join('')}</ol></div>`; }
+function unitObjectives(u){ const x=(typeof UNIT_EXTRA!=='undefined')&&UNIT_EXTRA[u.id]; if(!x||!x.obj) return '';
+  return `<details class="card uobj" style="margin-top:18px"><summary><b>🎯 ${T({ar:'أهداف المحور',en:'Unit goals'})}</b>${reviewTag(true)} <span class="muted" style="font-size:.88rem">${T({ar:'(اضغط للعرض)',en:'(tap to show)'})}</span></summary>
+   <p class="muted" style="margin:10px 0 8px">${T({ar:'بعد هذا المحور يُتوقَّع أن يكون الطالب قادرًا على أن:',en:'After this unit you should be able to:'})}</p>
+   <ol class="objs" style="--c:var(--${u.color})">${x.obj.map((o,i)=>`<li><b>${i+1}</b><span>${chem(T(o))}</span></li>`).join('')}</ol></details>`; }
 function unitInfo(u){ const x=(typeof UNIT_EXTRA!=='undefined')&&UNIT_EXTRA[u.id]; if(!x) return ''; const m=u.mis[0];
   return `<div class="info" style="margin-top:18px"><div class="info-h" style="background:var(--${u.color})"><span>📌 ${T({ar:'المحور في صورة',en:'The unit at a glance'})}</span><span>${u.n}</span></div>
    <div class="info-g">${x.sum.map(t=>`<div class="info-t"><div class="ic">${t.i}</div><b>${chem(T(t.t))}</b><span>${chem(T(t.d))}</span></div>`).join('')}</div>
@@ -580,6 +582,81 @@ function extRender(box){ if(!box) return; const E=EXTTASK, st=S.ext||{}, where=b
     S.ext={a,at:new Date().toISOString(),self:st.self}; save(); logEv('extended_task',a.map((x,i)=>'ABCD'[i]+'='+x.replace(/\|/g,'/')).join('|')); box._edit=false; extRender(box); toast(T({ar:'اتسجّلت إجابتك ✔',en:'Answer saved ✔'})); };
 }
 
+/* ---- teacher report (#teacher): aggregated counts from the Sheet via Code.gs action 'stats' (no emails / phones / free text) ---- */
+let TREP=null;
+function vTeacher(){ const K='cot:tpass';
+  AFTER.push(()=>{ const run=async()=>{ const pw=$('#tpw').value.trim(), out=$('#tOut'); if(!pw){ $('#tpw').focus(); return; }
+      if(!CONFIG.API_URL){ out.innerHTML=`<div class="fb no">${T({ar:'رابط الشيت غير مضبوط في هذه النسخة.',en:'The Sheet URL is not set in this copy.'})}</div>`; return; }
+      out.innerHTML=`<p class="muted">${T({ar:'جارٍ تحميل البيانات…',en:'Loading data…'})}</p>`; $('#tGo').disabled=true;
+      try{ const r=await fetch(CONFIG.API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'stats',pass:pw})}); const d=await r.json();
+        if(d.error==='bad_pass'){ sessionStorage.removeItem(K); out.innerHTML=`<div class="fb no">${T({ar:'كلمة السر غير صحيحة.',en:'Wrong password.'})}</div>`; }
+        else if(d.error==='locked'){ out.innerHTML=`<div class="fb no">${T({ar:'محاولات خاطئة كثيرة. انتظري 10 دقائق ثم حاولي مرة أخرى.',en:'Too many wrong attempts. Wait 10 minutes and try again.'})}</div>`; }
+        else if(d.error==='no_pass'){ out.innerHTML=`<div class="fb no">${T({ar:'لم تُضبط كلمة السر بعد: أضيفي TEACHER_PASS في Script Properties داخل Apps Script.',en:'No password set yet: add TEACHER_PASS in the Apps Script Script Properties.'})}</div>`; }
+        else if(d.error){ out.innerHTML=`<div class="fb no">${T({ar:'الشيت لا يدعم التقرير بعد: حدّثي Code.gs واعملي New version.',en:'The Sheet does not support the report yet: update Code.gs and deploy a New version.'})} (${esc(d.error)})</div>`; }
+        else { sessionStorage.setItem(K,pw); TREP=d; out.innerHTML=tReport(d); tBind(); }
+      }catch(e){ out.innerHTML=`<div class="fb no">${T({ar:'تعذّر الاتصال بالشيت. تأكدي من الإنترنت ثم اضغطي «عرض / تحديث».',en:'Could not reach the Sheet. Check the connection, then press “Show / refresh”.'})}</div>`; }
+      $('#tGo').disabled=false; };
+    $('#tGo').onclick=run; $('#tpw').onkeydown=e=>{ if(e.key==='Enter') run(); };
+    let saved=null; try{ saved=sessionStorage.getItem(K); }catch(e){} if(saved){ $('#tpw').value=saved; run(); } });
+  return `<div class="banner"><div><h1>${T({ar:'تقرير المعلمة',en:'Teacher report'})}</h1><p>${T({ar:'أرقام مجمّعة من الشيت فقط — بدون أسماء أو إيميلات أو أرقام تليفونات.',en:'Aggregated counts from the Sheet only — no names, emails or phone numbers.'})}</p></div></div>
+   <div class="card noprint" style="margin-top:20px"><label for="tpw"><b>${T({ar:'كلمة سر المعلمة',en:'Teacher password'})}</b></label>
+    <div class="ctrls" style="margin-top:8px;align-items:center"><input id="tpw" type="password" autocomplete="current-password" style="font:inherit;padding:8px 12px;border:1px solid var(--line);border-radius:10px;min-width:220px">
+    <button class="btn blue" id="tGo">${T({ar:'عرض / تحديث',en:'Show / refresh'})}</button></div></div>
+   <div id="tOut"></div>`;
+}
+const pct=(a,b)=>b?Math.round(a/b*100):null;
+const avg=a=>a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length*10)/10:null;
+const LET='ABCD';
+function tQ(d,q){ const o=(d.q||{})[q.id]; if(!o) return null; const tot=o.ok+o.wrong+o.skip;
+  let worst=null; LET.split('').forEach((L,j)=>{ if(j!==q.a && j<q.o.length && o.opt[L]>0 && (!worst||o.opt[L]>o.opt[worst])) worst=L; });
+  return {o,tot,p:pct(o.ok,tot),worst}; }
+function tBars(r,q){ if(!r) return `<span class="muted">—</span>`; const known=LET.split('').slice(0,q.o.length).reduce((s,L)=>s+r.o.opt[L],0);
+  return `<div class="tbars">${q.o.map((_,j)=>{ const L=LET[j], n=r.o.opt[L], w=known?Math.round(n/known*100):0;
+    return `<div class="tbar ${j===q.a?'ok':L===r.worst?'bad':''}"><span class="tl">${L}${j===q.a?' ✓':''}</span><span class="tt"><i style="width:${w}%"></i></span><bdi class="tn">${n}</bdi></div>`; }).join('')}
+   <div class="muted" style="font-size:.8rem">${T({ar:'متروك',en:'Skipped'})}: <bdi>${r.o.skip}</bdi>${r.o.noOpt?` · ${T({ar:'بدون البديل (سجلات قديمة)',en:'no option (old rows)'})}: <bdi>${r.o.noOpt}</bdi>`:''}</div></div>`; }
+function tReport(d){
+  if(d.empty) return `<div class="card" style="margin-top:20px"><p>${T({ar:'لا توجد بيانات في الشيت بعد.',en:'No data in the Sheet yet.'})}</p></div>`;
+  const pre=d.pre||{n:0,q:{},scores:[],paths:{}}, post=d.post||{n:0,q:{},scores:[],paths:{}}, pr=d.paired||[];
+  const gain=pr.length?avg(pr.map(x=>x[1]-x[0])):null;
+  const stat=(v,l,c)=>`<div class="tstat" style="--c:${c||'#2f6fdb'}"><b><bdi>${v==null?'—':v}</bdi></b><span>${l}</span></div>`;
+  const paths=['rem','sup','enr'].map(k=>`${T(PATHS[k].name)}: <b><bdi>${pre.paths[k]||0}</bdi></b>`).join(' · ');
+  const concepts=Object.keys(CONCEPTS).map(c=>{ const qs=PRETEST.filter(q=>q.c===c); const f=x=>{ let ok=0,t=0; qs.forEach(q=>{ const o=(x.q||{})[q.id]; if(o){ ok+=o.ok; t+=o.ok+o.wrong+o.skip; } }); return pct(ok,t); };
+    const a=f(pre), b=f(post); return `<tr><td>${T(CONCEPTS[c])}</td><td><bdi>${a==null?'—':a+'%'}</bdi></td><td><bdi>${b==null?'—':b+'%'}</bdi></td><td><bdi>${a!=null&&b!=null?(b-a>=0?'+':'')+(b-a):'—'}</bdi></td></tr>`; }).join('');
+  const qrows=PRETEST.map((q,i)=>{ const a=tQ(pre,q), b=tQ(post,q); const mis=a&&a.worst?q.o[LET.indexOf(a.worst)]:null;
+    return `<div class="tq"><div class="tqh"><b>${i+1}. ${chem(T(q.q))}</b><div class="muted" style="font-size:.85rem">${T(CONCEPTS[q.c])} · DOK ${q.dok||'—'} · ${T({ar:'الإجابة الصحيحة',en:'Correct'})}: <b>${LET[q.a]}</b> (${chem(T(q.o[q.a]))})</div></div>
+     <div class="tqg"><div><div class="tcap">${T({ar:'قبلي',en:'Pre'})} — <b><bdi>${a&&a.p!=null?a.p+'%':'—'}</bdi></b> ${T({ar:'صحيح',en:'correct'})}</div>${tBars(a,q)}</div>
+      <div><div class="tcap">${T({ar:'بعدي',en:'Post'})} — <b><bdi>${b&&b.p!=null?b.p+'%':'—'}</bdi></b> ${T({ar:'صحيح',en:'correct'})}</div>${tBars(b,q)}</div></div>
+     ${mis?`<div class="fb no" style="margin-top:8px"><b>${T({ar:'أكثر بديل خاطئ في القبلي',en:'Most chosen wrong option (pre)'})} (${a.worst}):</b> ${chem(T(mis))} — ${T({ar:'يشير إلى تصور بديل؛ التفسير الصحيح:',en:'suggests a misconception; correct idea:'})} ${chem(T(q.x||{ar:'',en:''}))}</div>`:''}</div>`; }).join('');
+  const att=(x,i)=>x&&x.mean&&x.mean[i]!=null?x.mean[i].toFixed(2):'—';
+  const attRows=ATTITUDE.items.map((it,i)=>{ const a=d.attPre?.mean?.[i], b=d.attPost?.mean?.[i]; return `<tr><td>${i+1}. ${T(it)}</td><td><bdi>${att(d.attPre,i)}</bdi></td><td><bdi>${att(d.attPost,i)}</bdi></td><td><bdi>${a!=null&&b!=null?((b-a>=0?'+':'')+(b-a).toFixed(2)):'—'}</bdi></td></tr>`; }).join('');
+  return `<div class="card" style="margin-top:20px"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;align-items:center"><h2 style="margin:0">${T({ar:'ملخص',en:'Summary'})}</h2>
+     <div class="ctrls noprint"><button class="btn ghost sm" id="tCsv">⬇️ CSV</button><button class="btn ghost sm" onclick="window.print()">🖨️ ${T({ar:'طباعة / PDF',en:'Print / PDF'})}</button></div></div>
+    <p class="muted" style="font-size:.85rem">${T({ar:'آخر تحديث',en:'Updated'})}: <bdi>${new Date(d.at||Date.now()).toLocaleString(LANG==='ar'?'ar-EG':'en-GB')}</bdi> · ${T({ar:'تُحسب آخر محاولة لكل طالب.',en:'The latest attempt of each student is counted.'})}</p>
+    <div class="tstats">${stat(pre.n,T({ar:'طلاب أتمّوا القبلي',en:'took the pre-test'}))}${stat(post.n,T({ar:'طلاب أتمّوا البعدي',en:'took the post-test'}),'#15a46d')}${stat(pr.length,T({ar:'لديهم القبلي والبعدي',en:'have both tests'}),'#7a4fd6')}
+     ${stat(avg(pre.scores)==null?null:avg(pre.scores)+'%',T({ar:'متوسط القبلي',en:'pre-test mean'}))}${stat(avg(post.scores)==null?null:avg(post.scores)+'%',T({ar:'متوسط البعدي',en:'post-test mean'}),'#15a46d')}${stat(gain==null?null:(gain>=0?'+':'')+gain,T({ar:'متوسط التحسّن (نقطة مئوية)',en:'mean gain (points)'}),'#7a4fd6')}</div>
+    <p style="margin-bottom:0">${T({ar:'المسار المقترح بعد القبلي',en:'Recommended path after the pre-test'})}: ${paths}</p></div>
+   <div class="card" style="margin-top:20px;overflow-x:auto"><h2 style="margin-top:0">${T({ar:'المفاهيم: نسبة الإجابات الصحيحة',en:'Concepts: % correct'})}</h2><table class="report"><tr><th>${T({ar:'المفهوم',en:'Concept'})}</th><th>${T({ar:'قبلي',en:'Pre'})}</th><th>${T({ar:'بعدي',en:'Post'})}</th><th>${T({ar:'الفرق',en:'Change'})}</th></tr>${concepts}</table></div>
+   <div class="card" style="margin-top:20px"><h2 style="margin-top:0">${T({ar:'تكرار البدائل لكل سؤال',en:'Option frequencies per question'})}</h2><p class="muted" style="font-size:.88rem">${T({ar:'الأخضر = الإجابة الصحيحة، والأحمر = أكثر بديل خاطئ اختيارًا.',en:'Green = correct answer; red = most chosen wrong option.'})}</p>${qrows}</div>
+   <div class="card" style="margin-top:20px;overflow-x:auto"><h2 style="margin-top:0">${T({ar:'مقياس «رأيك يهمنا» (متوسط من 5)',en:'Attitude scale (mean out of 5)'})}</h2>
+    <p class="muted" style="font-size:.88rem">${T({ar:'قبلي',en:'Pre'})}: n=<bdi>${d.attPre?.n||0}</bdi>، ${T({ar:'تخطّى',en:'skipped'})} <bdi>${d.attPre?.skipped||0}</bdi> · ${T({ar:'بعدي',en:'Post'})}: n=<bdi>${d.attPost?.n||0}</bdi>، ${T({ar:'تخطّى',en:'skipped'})} <bdi>${d.attPost?.skipped||0}</bdi></p>
+    <table class="report"><tr><th>${T({ar:'العبارة',en:'Statement'})}</th><th>${T({ar:'قبلي',en:'Pre'})}</th><th>${T({ar:'بعدي',en:'Post'})}</th><th>${T({ar:'الفرق',en:'Change'})}</th></tr>${attRows}</table></div>
+   <div class="card" style="margin-top:20px"><h2 style="margin-top:0">${T({ar:'الأنشطة المفتوحة',en:'Open activities'})}</h2>
+    <p>«${T({ar:'فسّر بكلامك',en:'Explain in your own words'})}»: <b><bdi>${d.explain?.answers||0}</bdi></b> ${T({ar:'إجابة',en:'answers'})} · ${T({ar:'متوسط التقييم الذاتي',en:'mean self-rating'})} <bdi>${d.explain?.mean??'—'}</bdi>/2</p>
+    <p>«${T(EXTTASK.t)}»: <b><bdi>${d.extended?.answers||0}</bdi></b> ${T({ar:'طالب',en:'students'})} · ${T({ar:'متوسط التقييم الذاتي',en:'mean self-rating'})} <bdi>${d.extended?.mean??'—'}</bdi>/8</p>
+    <p class="muted" style="font-size:.88rem;margin-bottom:0">${T({ar:'نصوص الإجابات وتصحيحها 2/1/صفر من تبويب Log في الشيت (الأحداث explain_answer و extended_task).',en:'Read and score the answers (2/1/0) in the Sheet’s Log tab (events explain_answer and extended_task).'})}</p></div>`;
+}
+function tBind(){ const b=$('#tCsv'); if(!b) return; b.onclick=()=>{ const d=TREP; const rows=[['question','concept','dok','correct','test','n','correct_%','A','B','C','D','skipped','no_option']];
+  ['pre','post'].forEach(k=>PRETEST.forEach(q=>{ const r=tQ(d[k]||{},q); const o=r?r.o:{opt:{}}; rows.push([q.id,q.c,q.dok||'',LET[q.a],k,r?r.tot:0,r&&r.p!=null?r.p:'',o.opt.A||0,o.opt.B||0,o.opt.C||0,o.opt.D||0,o.skip||0,o.noOpt||0]); }));
+  const csv='﻿'+rows.map(r=>r.map(x=>/[",\n]/.test(String(x))?'"'+String(x).replace(/"/g,'""')+'"':x).join(',')).join('\n');
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})); a.download='equilibrium-report.csv'; document.body.appendChild(a); a.click(); a.remove(); }; }
+
+/* ---- module goals page (#goals) ---- */
+function vGoals(){
+  return `<div class="banner"><div><h1>${T({ar:'أهداف الوحدة التعليمية',en:'Module goals'})}${GOALS.draft?reviewTag(true):''}</h1><p>${T(GOALS.stem)}</p></div></div>
+   ${GOALS.groups.map(g=>`<div class="card" style="margin-top:20px"><h2 style="margin-top:0">${g.icon} ${T(g.h)}</h2><ol class="objs" style="--c:var(--${{cog:'blue',skill:'green',aff:'purple'}[g.k]})">${g.items.map((o,i)=>`<li><b>${i+1}</b><span>${chem(T(o))}</span></li>`).join('')}</ol></div>`).join('')}
+   <div style="text-align:center;margin-top:18px"><button class="btn blue" onclick="history.length>1?history.back():go('dashboard')">${T({ar:'رجوع',en:'Back'})}</button></div>`;
+}
+
 function vUnit(id){
   const u=unitById(id), k=S.path||S.rec, p=PATHS[k], idx=UNITS.indexOf(u);
   S.units=S.units||{}; S.units[id]=S.units[id]||{}; if(!S.units[id].opened){S.units[id].opened=new Date().toISOString()} S.lastUnit=id; save();
@@ -587,6 +664,7 @@ function vUnit(id){
   AFTER.push(()=>{ u.sims.forEach(s=>{const c=SIMS[s]($('#sim-'+s));if(typeof c==='function')cleanups.push(c)}); practice($('#uq'),u.quiz,'units',id); expRender(u); vqAttach(u); reflRender(u); seeOnce('.info',()=>aSay({v:131,ar:'ده المحور كله في صورة واحدة، راجعه بسرعة 📌',en:'Here’s the whole unit in one picture. Give it a quick look 📌'},4500)); seeOnce('#refl',()=>{ if(!(S.units[u.id]||{}).refl) aSay({v:132,ar:'قبل ما تمشي… قولّي، حاسس إنك فهمت قد إيه؟ 🪞',en:'Before you go… tell me, how well do you feel you understood? 🪞'},5000); }); });
   return `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><button class="btn ghost sm" onclick="go('path')">${LANG==='ar'?'→':'←'} ${T(p.name)}</button><button class="btn ghost sm" onclick="askAbout()">${ART.i.help.replace('<svg','<svg width="18"')} ${T({ar:'اسأل Acquire عن الدرس ده',en:'Ask Acquire about this lesson'})}</button></div>
    <div class="banner" style="margin-top:14px;justify-content:flex-start;text-align:start"><span class="n" style="background:var(--${u.color});color:#fff;width:52px;height:52px;border-radius:16px;display:inline-flex;align-items:center;justify-content:center;font-size:1.5rem;font-weight:900;flex:none">${u.n}</span><div><h1 style="font-size:1.6rem">${T(u.t)}</h1><p>${T(u.goal)}</p></div></div>
+   ${unitObjectives(u)}
    ${unitVideo(u)}
    <div class="card" style="margin-top:18px">${u.sections.map(s=>`<div class="section"><h2>${T(s.h)}${s.review?reviewTag():''}${s.draft?reviewTag(true):''}</h2>${T(s.b).replace(/\{\{art:(\w+)\}\}/g,(m,n)=>FIG[n]?FIG[n]():'')}</div>`).join('')}</div>
    <div class="section"><h2>${T({ar:'جرّب بنفسك',en:'Try it yourself'})}</h2>${u.sims.map(s=>`<div id="sim-${s}"></div>`).join('')}</div>

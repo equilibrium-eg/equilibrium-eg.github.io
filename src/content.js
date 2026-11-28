@@ -380,3 +380,32 @@ const EXTTASK = {
   {k:{ar:'د',en:'D'}, q:{ar:'التفسير: ماذا تستنتج لو غمق اللون بالتسخين؟ وماذا يحدث لقيمة Kc؟ اربط إجابتك بالمستويات الثلاثة.',en:'Interpretation: what do you conclude if the colour darkens on heating? What happens to Kc? Link your answer to the three levels.'},
    m:{ar:'غمقان اللون بالتسخين = زيادة NO₂ = إزاحة عكسية، أي أن الاتجاه العكسي ماص والطردي طارد؛ إذن كلام الزميل غير صحيح. وتقل قيمة Kc بالتسخين. عياني: اللون؛ جسيمي: تفكك N₂O₄ إلى NO₂؛ رمزي: الإزاحة في المعادلة.',en:'Darker colour on heating = more NO₂ = a backward shift, so the reverse direction is endothermic and the forward one exothermic; the claim is not correct. Kc decreases on heating. Macroscopic: the colour; particulate: N₂O₄ dissociating into NO₂; symbolic: the shift in the equation.'}}]
 };
+
+/* ---- Module goals (from the teacher report: 8 knowledge, 5 skill, 4 attitude), student wording; page #goals (draft, pending teacher approval) ---- */
+const GOALS = { draft:true,
+ stem:{ar:'بنهاية الوحدة تكون قادرًا على أن:',en:'By the end of this module you will be able to:'},
+ groups:[
+  {k:'cog', icon:'🧠', h:{ar:'أهداف معرفية',en:'Knowledge goals'}, items:[
+   {ar:'تفسّر الاتزان الكيميائي بأنه حالة ديناميكية يستمر فيها التفاعلان الطردي والعكسي بالسرعة نفسها.',en:'Explain chemical equilibrium as a dynamic state in which the forward and reverse reactions continue at the same rate.'},
+   {ar:'تميّز بين ثبات تركيزات المواد عند الاتزان وتساوي تركيزات المتفاعلات والنواتج.',en:'Distinguish between constant concentrations at equilibrium and equal concentrations of reactants and products.'},
+   {ar:'توضّح العلاقة بين سرعتي التفاعلين الطردي والعكسي قبل الوصول إلى الاتزان وبعده.',en:'Describe how the forward and reverse reaction rates relate while equilibrium is being reached and after it is reached.'},
+   {ar:'تربط ما تلاحظه في النظام الكيميائي بما يحدث للجسيمات، وتعبّر عنه بالمعادلات والرموز.',en:'Link what you observe in a chemical system to what happens to its particles, and express it with equations and symbols.'},
+   {ar:'تفسّر أثر تغيّر التركيز والضغط ودرجة الحرارة في موضع الاتزان وفقًا لمبدأ لوشاتيليه.',en:'Explain how changes in concentration, pressure and temperature affect the position of equilibrium, using Le Chatelier’s principle.'},
+   {ar:'توضّح أن العامل الحفاز يسرّع الوصول إلى الاتزان دون أن يغيّر موضعه أو قيمة ثابت الاتزان.',en:'Show that a catalyst helps equilibrium be reached faster without changing its position or the value of the equilibrium constant.'},
+   {ar:'تتنبأ باتجاه انتقال الاتزان عند تغيّر أحد العوامل المؤثرة فيه، وتبرّر تنبؤك علميًا.',en:'Predict which way equilibrium shifts when one of its factors changes, and justify your prediction scientifically.'},
+   {ar:'توظّف ما تعلمته في تفسير مواقف كيميائية جديدة بتفسيرات مدعومة بالأدلة العلمية.',en:'Use what you have learned to explain new chemical situations with explanations backed by scientific evidence.'}
+  ]},
+  {k:'skill', icon:'🛠️', h:{ar:'أهداف مهارية',en:'Skill goals'}, items:[
+   {ar:'تحلّل نتائج المواقف والأنشطة المتعلقة بالاتزان الكيميائي، وتستخلص منها استنتاجات علمية صحيحة.',en:'Analyse the results of situations and activities on chemical equilibrium and draw correct scientific conclusions from them.'},
+   {ar:'تقرأ الجداول والرسوم البيانية لتغيّر سرعتي التفاعلين الطردي والعكسي، وتستنتج منها حالة الاتزان.',en:'Read tables and graphs of changing forward and reverse reaction rates and infer the state of equilibrium from them.'},
+   {ar:'تستخدم المحاكاة الرقمية لتغيير العوامل المؤثرة في الاتزان، وتلاحظ النتائج وتفسّرها.',en:'Use digital simulations to change the factors that affect equilibrium, then observe and explain the results.'},
+   {ar:'تنتقل بين مستويات التمثيل الكيميائي الثلاثة (العياني والجسيمي والرمزي) عند تفسير ظواهر الاتزان.',en:'Move between the three levels of chemical representation (macroscopic, particle and symbolic) when explaining equilibrium phenomena.'},
+   {ar:'تقدّم تفسيرات واستنتاجات علمية مدعومة بالملاحظات والبيانات والأدلة المناسبة.',en:'Give scientific explanations and conclusions supported by suitable observations, data and evidence.'}
+  ]},
+  {k:'aff', icon:'💙', h:{ar:'أهداف وجدانية',en:'Attitude goals'}, items:[
+   {ar:'تقدّر أهمية التفسير العلمي للظواهر الكيميائية بدلًا من الحفظ والتفسيرات غير العلمية.',en:'Value scientific explanation of chemical phenomena over memorising and non-scientific explanations.'},
+   {ar:'تهتم بالمشاركة في الأنشطة الاستقصائية والمحاكاة الرقمية المرتبطة بالاتزان الكيميائي.',en:'Take an interest in joining inquiry activities and digital simulations about chemical equilibrium.'},
+   {ar:'تتقبّل مراجعة أفكارك السابقة وتعديلها في ضوء الأدلة والتفسيرات العلمية الصحيحة.',en:'Accept reviewing your earlier ideas and changing them in light of correct scientific evidence and explanations.'},
+   {ar:'تلتزم بالدقة والموضوعية عند ملاحظة النتائج وتحليلها وتقديم الاستنتاجات.',en:'Commit to accuracy and objectivity when observing results, analysing them and drawing conclusions.'}
+  ]}
+ ]};

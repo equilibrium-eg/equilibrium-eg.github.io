@@ -8,6 +8,8 @@
  *  - Project Settings → Script Properties → add:  ANTHROPIC_API_KEY = sk-ant-...
  *  - Deploy → New deployment → Web app → Execute as: Me → Who has access: Anyone → Deploy.
  *  - Copy the Web app URL into CONFIG.API_URL in index.html.
+ *  - Teacher report page (#teacher on the site): Script Properties → add  TEACHER_PASS = <a password>.
+ *    The report returns COUNTS ONLY (no emails, no phones, no free text).
  */
 
 const MODEL = 'claude-sonnet-5-5';     // or 'claude-haiku-5-5' for lower cost
@@ -19,6 +21,7 @@ function doPost(e) {
   try { body = JSON.parse(e.postData.contents); } catch (err) { return out({ error: 'bad request' }); }
   if (body.action === 'log') { logRow(body); return out({ ok: true }); }
   if (body.action === 'chat') return out(chat(body));
+  if (body.action === 'stats') return out(stats(body));
   return out({ error: 'unknown action' });
 }
 function doGet() { return out({ ok: true, service: 'Chemistry on Trial' }); }
@@ -53,6 +56,65 @@ function logRow(b) {
     if (b.event === 'chat_question') r[11] = (+r[11] || 0) + 1;
     st.getRange(row, 1, 1, STU_H.length).setValues([r]);
   } finally { lock.releaseLock(); }
+}
+
+/* ---------------- Teacher report (aggregated counts only) ---------------- */
+function stats(b) {
+  const pass = PropertiesService.getScriptProperties().getProperty('TEACHER_PASS');
+  if (!pass) return { error: 'no_pass' };
+  const cache = CacheService.getScriptCache(), nBad = +(cache.get('badpass') || 0);
+  if (nBad >= 20) return { error: 'locked' };
+  if (String(b.pass || '') !== pass) { cache.put('badpass', String(nBad + 1), 600); Utilities.sleep(1500); return { error: 'bad_pass' }; }
+  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Log');
+  if (!sh || sh.getLastRow() < 2) return { ok: true, empty: true };
+  const rows = sh.getRange(2, 1, sh.getLastRow() - 1, LOG_H.length).getValues();
+  const last = { pre: {}, post: {}, att_pre: {}, att_post: {}, exp: {}, ext: {} };
+  const expAns = {}, extAns = {};
+  rows.forEach(r => {
+    const em = String(r[1] || ''), ev = String(r[3] || ''), d = String(r[4] || '');
+    if (!em) return;
+    if (ev === 'pretest_complete') last.pre[em] = d;
+    else if (ev === 'posttest_complete') last.post[em] = d;
+    else if (ev === 'attitude_pre') last.att_pre[em] = d;
+    else if (ev === 'attitude_post') last.att_post[em] = d;
+    else if (ev === 'explain_self') { const m = /^(u\d)\|(\d)/.exec(d); if (m) { last.exp[em] = last.exp[em] || {}; last.exp[em][m[1]] = +m[2]; } }
+    else if (ev === 'explain_answer') { const m = /^(u\d)\|/.exec(d); if (m) { expAns[em + m[1]] = 1; } }
+    else if (ev === 'extended_task') extAns[em] = 1;
+    else if (ev === 'extended_self') { const m = /total=(\d+)\/8/.exec(d); if (m) last.ext[em] = +m[1]; }
+  });
+  const test = map => {
+    const q = {}, scores = [], paths = {}; let n = 0;
+    Object.keys(map).forEach(em => {
+      const d = map[em]; n++;
+      const sc = /score=(\d+)%/.exec(d); if (sc) scores.push(+sc[1]);
+      const rc = /recommended=(\w+)/.exec(d); if (rc) paths[rc[1]] = (paths[rc[1]] || 0) + 1;
+      const am = /ans=([^|]*)/.exec(d); const ans = {};
+      if (am) am[1].split(',').forEach(x => { const p = x.trim().split(':'); if (p.length === 2) ans[p[0]] = p[1]; });
+      const re = /(P\d\d):(1|0|skipped)/g; let m;
+      while ((m = re.exec(d))) {
+        const o = q[m[1]] = q[m[1]] || { ok: 0, wrong: 0, skip: 0, opt: { A: 0, B: 0, C: 0, D: 0 }, noOpt: 0 };
+        if (m[2] === '1') o.ok++; else if (m[2] === '0') o.wrong++; else o.skip++;
+        const a = ans[m[1]];
+        if (a && o.opt[a] != null) o.opt[a]++; else if (m[2] !== 'skipped') o.noOpt++;
+      }
+    });
+    return { n: n, q: q, scores: scores, paths: paths };
+  };
+  const att = map => {
+    const sum = [0, 0, 0, 0, 0, 0, 0, 0], cnt = [0, 0, 0, 0, 0, 0, 0, 0]; let n = 0, skipped = 0;
+    Object.keys(map).forEach(em => { const d = String(map[em]); if (d === 'skipped') { skipped++; return; } n++;
+      d.split('|').forEach((v, i) => { const x = +v; if (i < 8 && x >= 1 && x <= 5) { sum[i] += x; cnt[i]++; } }); });
+    return { n: n, skipped: skipped, mean: sum.map((s, i) => cnt[i] ? Math.round(s / cnt[i] * 100) / 100 : null) };
+  };
+  const paired = Object.keys(last.pre).filter(em => last.post[em]).map(em => {
+    const a = /score=(\d+)%/.exec(last.pre[em]), c = /score=(\d+)%/.exec(last.post[em]);
+    return a && c ? [+a[1], +c[1]] : null; }).filter(Boolean);
+  const expSelf = []; Object.keys(last.exp).forEach(em => Object.keys(last.exp[em]).forEach(u => expSelf.push(last.exp[em][u])));
+  const extSelf = Object.keys(last.ext).map(em => last.ext[em]);
+  return { ok: true, at: new Date().toISOString(), pre: test(last.pre), post: test(last.post), paired: paired,
+    attPre: att(last.att_pre), attPost: att(last.att_post),
+    explain: { answers: Object.keys(expAns).length, rated: expSelf.length, mean: expSelf.length ? Math.round(expSelf.reduce((x, y) => x + y, 0) / expSelf.length * 100) / 100 : null },
+    extended: { answers: Object.keys(extAns).length, rated: extSelf.length, mean: extSelf.length ? Math.round(extSelf.reduce((x, y) => x + y, 0) / extSelf.length * 100) / 100 : null } };
 }
 
 /* ---------------- Acquire ---------------- */
