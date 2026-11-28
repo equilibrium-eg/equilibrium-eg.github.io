@@ -570,6 +570,44 @@ function vApply(){ const sec=UNITS.flatMap(u=>u.sections).find(s=>s.h.ar==='مو
    <div class="card" style="margin-top:18px"><div class="section"><h2>${T(sec.h)}${sec.draft?reviewTag(true):''}</h2>${T(sec.b).replace(/\{\{art:(\w+)\}\}/g,(m,n)=>FIG[n]?FIG[n]():'')}</div></div>
    <div class="ctrls" style="margin-top:18px;justify-content:center"><button class="btn blue" id="apGo">${T({ar:'جاهز — ابدأ الاختبار البعدي',en:'Ready — start the post-test'})}</button></div>`;
 }
+
+/* ---- Deep-understanding index (approximate, 0–2; the teacher's 2/1/0 scoring is the final word) ---- */
+function deepIndex(){
+  const post=S.post, pre=S.pre||{weak:[]}, r1=v=>Math.round(v*10)/10;
+  const d2=PRETEST.filter(q=>q.dok===2);
+  const app = post ? 2*d2.filter(q=>post.ans?.[q.id]===q.a).length/d2.length : null;
+  const weak=pre.weak||[];
+  const mis = weak.length ? 2*weak.filter(c=>S.fixed?.[c]).length/weak.length : (post ? 2*(Object.keys(CONCEPTS).length-post.weak.length)/Object.keys(CONCEPTS).length : null);
+  const best=S.games?.cmapBest; const link = best!=null ? 2*best/CMAP.length : null;
+  const selfs=UNITS.map(u=>S.units?.[u.id]?.exp?.self).filter(v=>v!=null); const expl = selfs.length ? selfs.reduce((a,b)=>a+b,0)/selfs.length : null;
+  const parts={app,mis,link,expl}; const have=Object.values(parts).filter(v=>v!=null);
+  const total = have.length>=2 ? have.reduce((a,b)=>a+b,0)/have.length : null;
+  return {total: total==null?null:r1(total), parts:Object.fromEntries(Object.entries(parts).map(([k,v])=>[k,v==null?null:r1(v)]))};
+}
+function deepGo(k){ const weak=(S.post?.weak?.length?S.post.weak:(S.pre?.weak||[])).filter(c=>CONCEPTS[c]); const wu=weak.length?CONCEPTS[weak[0]].u:'u1';
+  const later=(sel,fn)=>setTimeout(()=>{ const e=document.querySelector(sel); if(e) e.scrollIntoView({behavior:'smooth',block:'start'}); fn&&fn(); },600);
+  if(k==='app') return go(wu);
+  if(k==='mis'){ go(wu); return later('.mis'); }
+  if(k==='link'){ go('games'); return setTimeout(()=>gOpen('cmap'),400); }
+  if(k==='expl'){ const u=UNITS.find(x=>x.explainQ && !S.units?.[x.id]?.exp)||UNITS.find(x=>x.explainQ && (S.units?.[x.id]?.exp?.self??2)<2)||UNITS[0]; go(u.id); return later('#uexp'); }
+}
+function deepCard(){
+  const d=deepIndex(), P=d.parts;
+  if(S.post && d.total!=null && S.deepLogged!==S.post.at){ S.deepLogged=S.post.at; save(); logEv('deep_index',`${d.total}|app=${P.app??'-'}|mis=${P.mis??'-'}|link=${P.link??'-'}|expl=${P.expl??'-'}`); }
+  const zone=v=>v==null?null:v<0.7?{ar:'بداية',en:'Starting',c:'#e0474c'}:v<1.4?{ar:'في الطريق',en:'On the way',c:'#c98a12'}:{ar:'فهم عميق',en:'Deep understanding',c:'#0d8a5b'};
+  const z=zone(d.total);
+  const rows=[['app',{ar:'التطبيق والتنبؤ',en:'Application & prediction'},{ar:'راجع المحاور الضعيفة',en:'Review weak units'}],
+    ['mis',{ar:'تصحيح التصورات البديلة',en:'Correcting misconceptions'},{ar:'كروت الخطأ الشائع',en:'Misconception cards'}],
+    ['link',{ar:'الربط بين المفاهيم',en:'Linking concepts'},{ar:'لعبة خريطة المفاهيم',en:'Concept-map game'}],
+    ['expl',{ar:'التفسير العلمي',en:'Scientific explanation'},{ar:'جاوب «فسّر بكلامك»',en:'Answer “Explain”'}]];
+  const bar=([k,name,act])=>{ const v=P[k]; const btn=(v==null||v<1)?`<button class="btn ghost sm" onclick="deepGo('${k}')">${T(act)} ${LANG==='ar'?'←':'→'}</button>`:'';
+    return `<div class="dirow"><div class="dih"><b>${T(name)}</b>${k==='expl'?` <span class="muted">${T({ar:'(تقييم ذاتي)',en:'(self-rated)'})}</span>`:''}<span class="div"><bdi dir="ltr">${v==null?'':v.toFixed(1)+' / 2'}</bdi></span></div>
+      ${v==null?`<div class="muted" style="font-size:.88rem">${T({ar:'لم يُقَس بعد',en:'Not measured yet'})}</div>`:`<div class="bar"><i style="width:${v/2*100}%;background:${zone(v).c}"></i></div>`}${btn?`<div style="margin-top:6px">${btn}</div>`:''}</div>`; };
+  return `<div class="card deep" style="margin-top:20px"><h2 style="margin-top:0">${T({ar:'مؤشر الفهم العميق',en:'Deep-understanding index'})}${reviewTag(true)}</h2>
+   <p class="muted" style="margin-top:-6px">${T({ar:'مؤشر تقريبي يساعدك على معرفة مستواك؛ التقييم النهائي من معلمتك.',en:'An approximate indicator to help you see where you are; your teacher gives the final assessment.'})}</p>
+   <div class="dgrid"><div class="dgauge">${FIG.gauge(d.total, z?T(z):'')}${d.total==null?`<p class="muted" style="text-align:center">${T({ar:'محتاج تكمل أنشطة أكتر عشان المؤشر يظهر.',en:'Complete more activities for the index to appear.'})}</p>`:''}</div>
+   <div class="dbars">${rows.map(bar).join('')}</div></div></div>`;
+}
 /* ---- REPORT ---- */
 function vReport(){
   const pre=S.pre, post=S.post; const done=UNITS.filter(unitDone);
@@ -581,6 +619,7 @@ function vReport(){
     <div class="card" style="text-align:center"><b>${T({ar:'الاختبار القبلي',en:'Pre-test'})}</b>${ring(pre.score)}</div>
     <div class="card" style="text-align:center"><b>${T({ar:'الاختبار البعدي',en:'Post-test'})}</b>${post?ring(post.score):`<p class="muted" style="margin:40px 0">${T({ar:'لسه ما اتعملش',en:'Not taken yet'})}</p><button class="btn blue sm" onclick="go('posttest')">${T({ar:'ابدأه دلوقتي',en:'Take it now'})}</button>`}</div>
     <div class="card" style="text-align:center"><b>${T({ar:'التحسّن',en:'Improvement'})}</b><div style="font-size:2.6rem;font-weight:900;margin:34px 0;color:${post&&post.score>=pre.score?'#0d8a5b':'#5b6b82'}" dir="ltr">${post?(post.score-pre.score>=0?'+':'')+(post.score-pre.score)+'%':'—'}</div><div class="muted">${T(PATHS[S.path||S.rec].name)}</div></div></div>
+   ${deepCard()}
    <div class="card" style="margin-top:20px;overflow-x:auto"><h2 style="margin-top:0">${T({ar:'المفاهيم',en:'Concepts'})}</h2><table class="report"><tr><th>${T({ar:'المفهوم',en:'Concept'})}</th><th>${T({ar:'قبلي',en:'Pre'})}</th><th>${T({ar:'تصحيح أثناء المسار',en:'Fixed in path'})}</th><th>${T({ar:'بعدي',en:'Post'})}</th></tr>
     ${Object.keys(CONCEPTS).map(c=>`<tr><td>${T(CONCEPTS[c])}</td><td>${st(pre,c)}</td><td>${S.fixed?.[c]?'<span class="dot g">✓</span>':'—'}</td><td>${st(post,c)}</td></tr>`).join('')}</table></div>
    <div class="card" style="margin-top:20px"><h2 style="margin-top:0">${T({ar:'نشاطك',en:'Your activity'})}</h2><p>${T({ar:'دروس مكتملة:',en:'Lessons completed:'})} <b>${done.length}/6</b> · ${T({ar:'تحديات محلولة:',en:'Challenges solved:'})} <b>${chal}/${CHALLENGES.length}</b></p>
@@ -659,7 +698,7 @@ function gCmap(){ const box=gInner(); const opts=shuf([...CMAP.map(r=>r.l),...CM
     CMAP.forEach((r,k)=>{ const row=box.querySelector(`[data-k="${k}"]`), v=row.querySelector('select').value, good=v===r.l.ar; if(good) ok++;
       row.classList.toggle('ok',good); row.classList.toggle('no',!good);
       row.querySelector('.cmfb').innerHTML=v?`<div class="fb ${good?'ok':'no'}">${good?'✔ ':'✘ '+T({ar:'الصح: ',en:'Correct: '})+'<b>'+T(r.l)+'</b>. '}${T(r.x)}</div>`:`<div class="fb no">${T({ar:'لسه ما اخترتش. ',en:'Not chosen yet. '})}${T(r.x)}</div>`; });
-    if(!checked){ checked=true; for(let i=0;i<ok;i++) gAdd(10); }
+    if(!checked){ checked=true; for(let i=0;i<ok;i++) gAdd(10); } S.games=S.games||{pts:0,ok:0}; S.games.cmapBest=Math.max(S.games.cmapBest||0,ok); save();
     box.querySelector('#cmRes').innerHTML=`<div class="fb ${ok===CMAP.length?'ok':'hint'}"><b>${ok}/${CMAP.length}</b> ${T({ar:'روابط صحيحة',en:'correct links'})}</div>`;
     logEv('game_answer',`cmap:${ok}/${CMAP.length}`); gSay(ok===CMAP.length?{ar:'خريطة كاملة 🗺️🔥',en:'Full map 🗺️🔥'}:{ar:'راجع التفسير تحت كل رابط غلط وجرّب تاني 😊',en:'Read the explanation under each wrong link and try again 😊'},4000,true); };
 }

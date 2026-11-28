@@ -115,6 +115,18 @@ i:{home:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 2 12h3v8h5v
 
 /* Figures used inside unit sections via {{art:name}} (labels follow the current language) */
 const FIG = {
+gauge:(v,label)=>{ const cx=160, cy=158, r=110, P=x=>{ const a=Math.PI*(1-x/2); return [cx+r*Math.cos(a), cy-r*Math.sin(a)]; };
+  const arc=(a,b,c)=>{ const [x1,y1]=P(a),[x2,y2]=P(b); return `<path d="M${x1.toFixed(1)} ${y1.toFixed(1)} A${r} ${r} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)}" fill="none" stroke="${c}" stroke-width="24"/>`; };
+  const on=v!=null, grey='#d3ddef';
+  const zones=on?arc(0,0.7,'#e0474c')+arc(0.7,1.4,'#f2b33d')+arc(1.4,2,'#15a46d'):arc(0,2,grey);
+  const ticks=[0,0.7,1.4,2].map(x=>{ const a=Math.PI*(1-x/2); const x1=cx+(r+24)*Math.cos(a), y1=cy-(r+24)*Math.sin(a); return `<text x="${x1.toFixed(1)}" y="${(y1+4).toFixed(1)}" font-size="12" fill="#5b6b82" text-anchor="middle">${x}</text>`; }).join('');
+  const nv=on?Math.max(0,Math.min(2,v)):0, a=Math.PI*(1-nv/2), nx=cx+(r-30)*Math.cos(a), ny=cy-(r-30)*Math.sin(a);
+  const needle=on?`<line x1="${cx}" y1="${cy}" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="#1b3358" stroke-width="5" stroke-linecap="round"/>`:'';
+  const zc=on?(v<0.7?'#c53030':v<1.4?'#9a6a0e':'#0d8a5b'):'#5b6b82';
+  return `<svg viewBox="0 0 320 222" width="100%" role="img" aria-label="${on?T({ar:'مؤشر الفهم العميق',en:'Deep-understanding index'})+': '+v.toFixed(1)+' / 2 — '+label:T({ar:'المؤشر لم يظهر بعد',en:'Index not available yet'})}" direction="ltr" font-family="Cairo,Inter,sans-serif" style="max-width:340px;display:block;margin:auto">
+   ${zones}${ticks}${needle}<circle cx="${cx}" cy="${cy}" r="11" fill="#1b3358"/><circle cx="${cx}" cy="${cy}" r="4" fill="#fff"/>
+   <text x="${cx}" y="${cy+40}" text-anchor="middle" font-size="30" font-weight="900" fill="${on?'#1c2a3f':'#9fb0c8'}">${on?v.toFixed(1):'—'}</text>
+   <text x="${cx}" y="${cy+60}" text-anchor="middle" font-size="14" font-weight="800" fill="${zc}">${on?label:''}</text></svg>`; },
 collision:()=>{ const ar=LANG==='ar';
   const A=(x,y)=>`<circle cx="${x}" cy="${y}" r="13" fill="#4a95f5" stroke="#1d5fc2" stroke-width="2"/>`, B=(x,y)=>`<circle cx="${x}" cy="${y}" r="13" fill="#f6a04d" stroke="#d9771f" stroke-width="2"/>`;
   const arr=(x1,y,x2,c='#5b6b82')=>`<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="${c}" stroke-width="2.5"/><path d="M${x2} ${y} l${x2>x1?-8:8} -5 v10z" fill="${c}"/>`;
