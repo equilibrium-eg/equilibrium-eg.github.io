@@ -56,7 +56,7 @@ const A11Y=(()=>{ const K='cot:a11y'; const s=Object.assign({fs:0,hc:false,rm:fa
 /* Acquire says a line (text + recorded voice id) */
 function aSay(o,ms=4500){ try{ COACH.say(T(o),ms,{force:true,voice:o.v}); }catch(e){} }
 function logEv(event, details=''){
-  const p={action:'log', ts:new Date().toISOString(), email:USER?.email||'', phone:USER?.phone||'', event, details:String(details).slice(0,500), path:S.path||'', pre:S.pre?.score??'', post:S.post?.score??'', lang:LANG};
+  const p={action:'log', ts:new Date().toISOString(), email:USER?.email||'', phone:USER?.phone||'', event, details:String(details).slice(0,event==='explain_answer'?1500:500), path:S.path||'', pre:S.pre?.score??'', post:S.post?.score??'', lang:LANG};
   if(CONFIG.API_URL){ const q=store.get('cot:pending',[]); q.push(p); store.set('cot:pending',q.slice(-300)); flushLogs(); }
   else { const l=store.get('cot:log',[]); l.push(p); store.set('cot:log',l.slice(-400)); }
 }
@@ -130,7 +130,7 @@ function render(){
   if(!USER && r!=='login') r='login';
   if(USER && r==='login') r=S.pre?'dashboard':'welcome';
   if(USER && !S.pre && !['welcome','pretest'].includes(r)) r='welcome';
-  const V={login:vLogin, welcome:vWelcome, pretest:()=>vTest('pre'), posttest:()=>vTest('post'), dashboard:vDash, path:vPath, report:vReport, games:vGames};
+  const V={login:vLogin, welcome:vWelcome, pretest:()=>vTest('pre'), posttest:()=>(S.applied||Object.keys(S.drafts?.post?.ans||{}).length)?vTest('post'):vApply(), dashboard:vDash, path:vPath, report:vReport, games:vGames};
   const html = /^u[1-6]$/.test(r) ? vUnit(r) : (V[r]||vDash)();
   $('#app').innerHTML = nav() + `<main class="wrap" id="main">${chem(html)}</main>`;
   $('#fabWrap').style.display = USER?'':'none';
@@ -456,7 +456,7 @@ function vPath(){
 const ALLQ = ()=>[...UNITS.flatMap(u=>u.quiz),...CHALLENGES];
 const qById = id => ALLQ().find(q=>q.id===id);
 function practice(box, qs, bucket, unit){
-  box.innerHTML = qs.map((q,qi)=>`<div class="section" data-q="${q.id}"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><b>${qi+1}. ${chem(T(q.q))}</b><button class="btn sm hintb" data-h="${q.id}">💡 ${T({ar:'تلميح',en:'Hint'})}</button></div>${q.o.map((o,j)=>`<button class="opt" data-j="${j}"><span class="k">${j+1}</span><span>${chem(T(o))}</span></button>`).join('')}<div class="qhint"></div><div class="qfb"></div></div>`).join('');
+  box.innerHTML = qs.map((q,qi)=>`<div class="section" data-q="${q.id}"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><b>${qi+1}. ${chem(T(q.q))}${q.draft?reviewTag(true):''}</b><button class="btn sm hintb" data-h="${q.id}">💡 ${T({ar:'تلميح',en:'Hint'})}</button></div>${q.o.map((o,j)=>`<button class="opt" data-j="${j}"><span class="k">${j+1}</span><span>${chem(T(o))}</span></button>`).join('')}<div class="qhint"></div><div class="qfb"></div></div>`).join('');
   qs.forEach(q=>{ const sec=$(`[data-q="${q.id}"]`,box); let lvl=0;
     $('.hintb',sec).onclick=()=>{ const H=HINTS[q.id]?.h||[]; lvl++; if(q.id==='Q3c'&&lvl===1) aSay({v:136,ar:'ابدأ بالتعبير، وعوّض، وبعدين خد الجذر ✍️',en:'Start with the expression, substitute, then take the square root ✍️'},4500);
       const parts=H.slice(0,lvl).map((h,k)=>`<div><b>${T({ar:'تلميح',en:'Hint'})} ${k+1}:</b> ${chem(T(h))}</div>`);
@@ -522,11 +522,31 @@ function reflRender(u){ const box=document.getElementById('refl'); if(!box) retu
   box.querySelector('#rfSave').onclick=()=>{ const l=box.querySelector('#rfL').value.trim(), q=box.querySelector('#rfQ').value.trim();
     if(!c && !l && !q){ toast(T({ar:'اختار إحساسك أو اكتب جملة 🙂',en:'Pick a feeling or write a line 🙂'})); return; }
     st.refl={c,l,q,at:new Date().toISOString()}; S.units[u.id]=st; save(); logEv('reflection',`${u.id}|${c}|${l}|${q}`); box._edit=false; reflRender(u); toast(T({ar:'اتسجّل ✔',en:'Saved ✔'})); aSay({v:133,ar:'شكرًا إنك فكّرت في اللي اتعلمته، ده بيفرق جامد! 💙',en:'Thanks for thinking about what you learned. It really makes a difference! 💙'},5000); }; }
+
+/* ---- "Explain" open question at the end of each unit (teacher scores 2/1/0 from the Sheet) ---- */
+const RUBRIC={ar:'<b>محك التقييم:</b> <b>٢</b> = المفهوم صحيح والتفسير صحيح ومكتمل · <b>١</b> = النتيجة صحيحة لكن التفسير ناقص أو فيه جزء خطأ · <b>صفر</b> = إجابة خطأ أو متروكة.',en:'<b>Rubric:</b> <b>2</b> = correct concept and a complete, correct explanation · <b>1</b> = correct result but the explanation is incomplete or partly wrong · <b>0</b> = wrong or blank.'};
+function expRender(u){ const box=$('#uexp'); if(!box||!u.explainQ) return; const e=u.explainQ; S.units[u.id]=S.units[u.id]||{}; const st=S.units[u.id];
+  const head=`<h2 style="margin-top:0">✍️ ${T({ar:'فسّر بكلامك',en:'Explain in your own words'})}${e.draft?reviewTag(true):''}</h2><p><b>${chem(T(e.q))}</b></p>`;
+  if(st.exp && !box._edit){
+    box.innerHTML=head+`<div class="fb hint"><b>${T({ar:'إجابتك:',en:'Your answer:'})}</b> ${esc(st.exp.t)}</div>
+      <div class="fb ok"><b>${T({ar:'الإجابة النموذجية:',en:'Model answer:'})}</b> ${chem(T(e.m))}</div>
+      <p class="muted" style="font-size:.9rem">${T(RUBRIC)}</p>
+      <div><b>${T({ar:'قيّم إجابتك بنفسك:',en:'Rate your own answer:'})}</b> <span class="ctrls" style="display:inline-flex">${[2,1,0].map(n=>`<button class="btn sm ${st.exp.self===n?'blue':'ghost'}" data-s="${n}">${n}</button>`).join('')}</span></div>
+      <div class="ctrls" style="margin-top:10px"><button class="btn ghost sm" id="expEdit">${T({ar:'عدّل إجابتي',en:'Edit my answer'})}</button></div>`;
+    box.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{ st.exp.self=+b.dataset.s; save(); logEv('explain_self',`${u.id}|${st.exp.self}`); expRender(u); });
+    box.querySelector('#expEdit').onclick=()=>{ box._edit=true; expRender(u); };
+    return; }
+  box.innerHTML=head+`<label class="muted" for="expT" style="font-size:.9rem">${T({ar:'اكتب إجابتك هنا، وبعدين أرسلها عشان تشوف الإجابة النموذجية.',en:'Write your answer, then send it to see the model answer.'})}</label>
+    <textarea id="expT" rows="4" style="width:100%;box-sizing:border-box;margin-top:6px;border:1px solid var(--line);border-radius:12px;padding:10px;font:inherit">${esc(st.exp?.t||'')}</textarea>
+    <div class="ctrls" style="margin-top:10px"><button class="btn blue" id="expSend">${T({ar:'أرسل إجابتي',en:'Send my answer'})}</button></div>`;
+  box.querySelector('#expSend').onclick=()=>{ const v=box.querySelector('#expT').value.trim(); if(!v){ toast(T({ar:'اكتب إجابتك الأول ✍️',en:'Write your answer first ✍️'})); return; }
+    st.exp={t:v,at:new Date().toISOString(),self:st.exp?.self}; save(); logEv('explain_answer',`${u.id}|${v}`); box._edit=false; expRender(u); toast(T({ar:'اتسجّلت إجابتك ✔',en:'Answer saved ✔'})); };
+}
 function vUnit(id){
   const u=unitById(id), k=S.path||S.rec, p=PATHS[k], idx=UNITS.indexOf(u);
   S.units=S.units||{}; S.units[id]=S.units[id]||{}; if(!S.units[id].opened){S.units[id].opened=new Date().toISOString()} S.lastUnit=id; save();
   logEv('unit_open',id); CTX.unit=id;
-  AFTER.push(()=>{ u.sims.forEach(s=>{const c=SIMS[s]($('#sim-'+s));if(typeof c==='function')cleanups.push(c)}); practice($('#uq'),u.quiz,'units',id); vqAttach(u); reflRender(u); seeOnce('.info',()=>aSay({v:131,ar:'ده المحور كله في صورة واحدة، راجعه بسرعة 📌',en:'Here’s the whole unit in one picture. Give it a quick look 📌'},4500)); seeOnce('#refl',()=>{ if(!(S.units[u.id]||{}).refl) aSay({v:132,ar:'قبل ما تمشي… قولّي، حاسس إنك فهمت قد إيه؟ 🪞',en:'Before you go… tell me, how well do you feel you understood? 🪞'},5000); }); });
+  AFTER.push(()=>{ u.sims.forEach(s=>{const c=SIMS[s]($('#sim-'+s));if(typeof c==='function')cleanups.push(c)}); practice($('#uq'),u.quiz,'units',id); expRender(u); vqAttach(u); reflRender(u); seeOnce('.info',()=>aSay({v:131,ar:'ده المحور كله في صورة واحدة، راجعه بسرعة 📌',en:'Here’s the whole unit in one picture. Give it a quick look 📌'},4500)); seeOnce('#refl',()=>{ if(!(S.units[u.id]||{}).refl) aSay({v:132,ar:'قبل ما تمشي… قولّي، حاسس إنك فهمت قد إيه؟ 🪞',en:'Before you go… tell me, how well do you feel you understood? 🪞'},5000); }); });
   return `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><button class="btn ghost sm" onclick="go('path')">${LANG==='ar'?'→':'←'} ${T(p.name)}</button><button class="btn ghost sm" onclick="askAbout()">${ART.i.help.replace('<svg','<svg width="18"')} ${T({ar:'اسأل Acquire عن الدرس ده',en:'Ask Acquire about this lesson'})}</button></div>
    <div class="banner" style="margin-top:14px;justify-content:flex-start;text-align:start"><span class="n" style="background:var(--${u.color});color:#fff;width:52px;height:52px;border-radius:16px;display:inline-flex;align-items:center;justify-content:center;font-size:1.5rem;font-weight:900;flex:none">${u.n}</span><div><h1 style="font-size:1.6rem">${T(u.t)}</h1><p>${T(u.goal)}</p></div></div>
    ${unitVideo(u)}
@@ -534,11 +554,22 @@ function vUnit(id){
    <div class="section"><h2>${T({ar:'جرّب بنفسك',en:'Try it yourself'})}</h2>${u.sims.map(s=>`<div id="sim-${s}"></div>`).join('')}</div>
    <div class="card"><h2 style="margin-top:0">${T({ar:'انتبه من الأخطاء الشائعة',en:'Watch out for common misconceptions'})}</h2>${u.mis.map(m=>`<div class="mis"><div class="w">✘ ${T(m.w)}</div><div class="r">✔ ${T(m.r)}</div></div>`).join('')}</div>
    <div class="card" style="margin-top:18px"><h2 style="margin-top:0">${k==='sup'?T({ar:'إعادة التقييم',en:'Reassessment'}):T({ar:'اختبر نفسك',en:'Check yourself'})}</h2><div id="uq"></div></div>
+   ${u.explainQ?`<div class="card uexp" id="uexp" style="margin-top:18px"></div>`:''}
    ${unitInfo(u)}
    <div class="card refl" id="refl" style="margin-top:18px"></div>
    <div style="display:flex;justify-content:space-between;margin-top:18px">${idx>0?`<button class="btn ghost" onclick="go('${UNITS[idx-1].id}')">${T({ar:'الدرس السابق',en:'Previous'})}</button>`:'<span></span>'}${idx<5?`<button class="btn ${p.color}" onclick="go('${UNITS[idx+1].id}')">${T({ar:'الدرس التالي',en:'Next lesson'})}</button>`:`<button class="btn ${p.color}" onclick="go('path')">${T({ar:'رجوع للمسار',en:'Back to path'})}</button>`}</div>`;
 }
 
+
+/* ---- Before the post-test: apply what you learned (shown to every path) ---- */
+function vApply(){ const sec=UNITS.flatMap(u=>u.sections).find(s=>s.h.ar==='مواقف للتطبيق');
+  if(!sec){ S.applied=true; save(); return vTest('post'); }
+  logEv('apply_view','pre-posttest');
+  AFTER.push(()=>{ $('#apGo').onclick=()=>{ S.applied=true; save(); logEv('apply_done','pre-posttest'); render(); }; });
+  return `<div class="banner"><div><h1>${T({ar:'قبل الاختبار البعدي: طبّق اللي اتعلمته',en:'Before the post-test: apply what you learned'})}</h1><p>${T({ar:'موقفين من الواقع. فكّر في كل موقف، وبعدين افتح الإجابة.',en:'Two real situations. Think about each one, then open the answer.'})}</p></div></div>
+   <div class="card" style="margin-top:18px"><div class="section"><h2>${T(sec.h)}${sec.draft?reviewTag(true):''}</h2>${T(sec.b).replace(/\{\{art:(\w+)\}\}/g,(m,n)=>FIG[n]?FIG[n]():'')}</div></div>
+   <div class="ctrls" style="margin-top:18px;justify-content:center"><button class="btn blue" id="apGo">${T({ar:'جاهز — ابدأ الاختبار البعدي',en:'Ready — start the post-test'})}</button></div>`;
+}
 /* ---- REPORT ---- */
 function vReport(){
   const pre=S.pre, post=S.post; const done=UNITS.filter(unitDone);
@@ -583,9 +614,11 @@ const GAMES=[
   {g:'match',ico:'🔗',bg:'#eaf1fe',t:{ar:'طابق واكسب',en:'Match & win'},d:{ar:'وصّل كل مفهوم علمي بتعريفه بأقل عدد محاولات.',en:'Match each concept to its description in as few tries as possible.'},tag:{ar:'مراجعة سريعة',en:'Quick review'}},
   {g:'wheel',ico:'🎡',bg:'#e3f6f6',t:{ar:'عجلة الحظ الكيميائية',en:'Chemistry wheel'},d:{ar:'لفّ العجلة، تقف على درس، وجاوب سؤال منه.',en:'Spin the wheel, land on a lesson, answer a question from it.'},tag:{ar:'تحدي سريع',en:'Quick challenge'}},
   {g:'kc',ico:'🧩',bg:'#fff4e0',t:{ar:'رتّب معادلتك',en:'Build the expression'},d:{ar:'رتّب البطاقات عشان تبني تعبير ثابت الاتزان صح.',en:'Arrange cards to build the equilibrium-constant expression.'},tag:{ar:'تحدي التفكير',en:'Thinking'}},
+  {g:'cmap',ico:'🗺️',bg:'#eef7e6',draft:true,t:{ar:'كمّل خريطة المفاهيم',en:'Complete the concept map'},d:{ar:'اختار كلمة الربط الصح بين كل مفهومين، وشوف التفسير.',en:'Pick the right linking phrase between each pair of concepts, then see why.'},tag:{ar:'ربط المفاهيم',en:'Linking concepts'}},
   {g:'lab',ico:'🔐',bg:'#f3eefc',t:{ar:'اهرب من مختبر الاتزان',en:'Escape the equilibrium lab'},d:{ar:'ألغاز علمية، ماتعديش للأوضة الجاية غير لما تحل اللغز.',en:'Science puzzles — solve each one to unlock the next room.'},tag:{ar:'حل المشكلات',en:'Problem solving'}}];
 const gSay=(t,ms=4500,force=false)=>{ if(CUR_ROUTE==='games') COACH.say(T(t),ms,{gap:force?0:2500,force,voice:t.v}); };
 const GINTRO={
+  cmap:{ar:'كل سهم بيربط مفهومين 🗺️ اختار كلمة الربط اللي تخلّي الجملة صح علميًا',en:'Each arrow links two concepts 🗺️ pick the phrase that makes it scientifically true'},
   tf:{v:97,ar:'يلا بينا 🤖 اقرا العبارة كويس وقرّر: صح ولا غلط؟ وأنا هقولك ليه بعد كل إجابة',en:'Read each statement and decide: true or false? I’ll explain after every answer 🤖'},
   match:{v:98,ar:'دوّر على الكلمة المفتاحية في كل تعريف، هتوصّلك للمفهوم على طول 🔍',en:'Look for the key word in each description — it points to the concept 🔍'},
   wheel:{v:99,ar:'جاهز؟ 🎡 لفّ العجلة وأنا هشوف معاك هتقف على أنهي درس!',en:'Ready? 🎡 Spin and let’s see which lesson it lands on!'},
@@ -602,9 +635,34 @@ function gInner(){ const b=$('#gBox'); let i=b.querySelector('#gIn'); if(!i){ b.
 function gMenu(){ const box=$('#gBox');
   box.innerHTML=`<h2 class="gmh">${T({ar:'اختار اللعبة 👇',en:'Pick a game 👇'})}</h2><div class="glist">${GAMES.map(x=>`<button class="gitem${x.soon?' soon':''}" data-g="${x.g}" ${x.soon?'aria-disabled="true"':''}><span class="gico" style="background:${x.bg}">${x.ico}</span><span class="gtx"><b>${T(x.t)}</b><span>${T(x.d)}</span><em>${x.soon?T({ar:'قريبًا ⏳',en:'Coming soon ⏳'}):T(x.tag)}</em></span>${x.soon?'':'<span class="gplay">▶</span>'}</button>`).join('')}</div>`;
   box.querySelectorAll('.gitem').forEach(b=>b.onclick=()=>{ if(b.classList.contains('soon')) return toast(T({ar:'اللعبة دي جاية قريب 😉',en:'Coming soon 😉'})); gOpen(b.dataset.g); }); }
-function gOpen(g){ logEv('game_open',g); ({tf:gTF,match:gMatch,wheel:gWheel,kc:gKc,lab:gLab}[g])(); gSay(GINTRO[g],6000,true); const box=$('#gBox'); const x=GAMES.find(k=>k.g===g);
+function gOpen(g){ logEv('game_open',g); ({tf:gTF,match:gMatch,wheel:gWheel,kc:gKc,lab:gLab,cmap:gCmap}[g])(); gSay(GINTRO[g],6000,true); const box=$('#gBox'); const x=GAMES.find(k=>k.g===g);
   box.insertAdjacentHTML('afterbegin',`<div class="gbar"><button class="btn ghost sm" id="gBack">→ ${T({ar:'قايمة الألعاب',en:'Games menu'})}</button><b>${x.ico} ${T(x.t)}</b></div>`);
   $('#gBack').onclick=gMenu; box.scrollIntoView({behavior:'smooth',block:'start'}); }
+
+const CMAP=[
+ {a:{ar:'الاتزان الكيميائي',en:'Chemical equilibrium'},l:{ar:'يحدث في',en:'happens in'},b:{ar:'تفاعل انعكاسي في نظام مغلق',en:'a reversible reaction in a closed system'},x:{ar:'الاتزان يحتاج تفاعلًا انعكاسيًا داخل نظام مغلق.',en:'Equilibrium needs a reversible reaction in a closed system.'}},
+ {a:{ar:'الاتزان الكيميائي',en:'Chemical equilibrium'},l:{ar:'يتميز بأن',en:'is characterised by'},b:{ar:'معدل التفاعل الطردي = معدل التفاعل العكسي',en:'forward rate = backward rate'},x:{ar:'عند الاتزان يتساوى معدلا التفاعلين الطردي والعكسي.',en:'At equilibrium the forward and backward rates are equal.'}},
+ {a:{ar:'تساوي المعدلين',en:'Equal rates'},l:{ar:'يؤدي إلى',en:'leads to'},b:{ar:'ثبات التركيزات (وليس تساويها)',en:'constant (not equal) concentrations'},x:{ar:'تساوي المعدلين يجعل التركيزات ثابتة، لا متساوية.',en:'Equal rates keep concentrations constant, not equal.'}},
+ {a:{ar:'تركيزات الاتزان',en:'Equilibrium concentrations'},l:{ar:'تُستخدم في حساب',en:'are used to calculate'},b:{ar:'ثابت الاتزان Kc',en:'the equilibrium constant Kc'},x:{ar:'نعوّض تركيزات الاتزان في تعبير Kc.',en:'We substitute equilibrium concentrations into the Kc expression.'}},
+ {a:{ar:'ثابت الاتزان Kc',en:'The constant Kc'},l:{ar:'تتغير قيمته فقط بتغير',en:'changes only with a change in'},b:{ar:'درجة الحرارة',en:'temperature'},x:{ar:'لنفس المعادلة، درجة الحرارة فقط تغيّر قيمة Kc.',en:'For the same equation, only temperature changes Kc.'}},
+ {a:{ar:'مبدأ لوشاتيليه',en:'Le Chatelier’s principle'},l:{ar:'يفسر إزاحة الاتزان عند تغير',en:'explains the shift when there is a change in'},b:{ar:'التركيز أو الضغط أو درجة الحرارة',en:'concentration, pressure or temperature'},x:{ar:'النظام يُزاح ليقلل أثر تغير التركيز أو الضغط أو الحرارة.',en:'The system shifts to reduce the effect of a change in concentration, pressure or temperature.'}},
+ {a:{ar:'العامل الحفاز',en:'A catalyst'},l:{ar:'يسرّع الوصول للاتزان دون أن يغير',en:'speeds up reaching equilibrium without changing'},b:{ar:'موضع الاتزان وقيمة Kc',en:'the equilibrium position and Kc'},x:{ar:'الحفاز يخفض طاقة التنشيط للاتجاهين بنفس المقدار.',en:'A catalyst lowers both activation energies by the same amount.'}}];
+const CMAP_EXTRA=[{ar:'يوقف',en:'stops'},{ar:'يزيد قيمة',en:'increases the value of'}];
+function gCmap(){ const box=gInner(); const opts=shuf([...CMAP.map(r=>r.l),...CMAP_EXTRA]); let checked=false;
+  box.innerHTML=`<p class="muted">${T({ar:'اختار كلمة الربط المناسبة لكل سهم، وبعدين دوس «صحّح».',en:'Choose the right linking phrase for each arrow, then press “Check”.'})}${reviewTag(true)}</p>
+   <div class="cmap">${CMAP.map((r,k)=>`<div class="cmrow" data-k="${k}"><span class="cmn">${T(r.a)}</span><span class="cma">${LANG==='ar'?'←':'→'}</span>
+     <label class="sr" for="cm${k}">${T({ar:'كلمة الربط',en:'Linking phrase'})} ${k+1}</label><select id="cm${k}"><option value="">— ${T({ar:'اختار',en:'choose'})} —</option>${opts.map(o=>`<option value="${esc(o.ar)}">${T(o)}</option>`).join('')}</select>
+     <span class="cma">${LANG==='ar'?'←':'→'}</span><span class="cmn">${T(r.b)}</span><div class="cmfb"></div></div>`).join('')}</div>
+   <div class="ctrls" style="margin-top:12px"><button class="btn blue" id="cmCheck">${T({ar:'صحّح',en:'Check'})}</button><button class="btn ghost" id="cmAgain">🔄 ${T({ar:'من الأول',en:'Restart'})}</button></div><div id="cmRes"></div>`;
+  box.querySelector('#cmAgain').onclick=()=>gCmap();
+  box.querySelector('#cmCheck').onclick=()=>{ let ok=0;
+    CMAP.forEach((r,k)=>{ const row=box.querySelector(`[data-k="${k}"]`), v=row.querySelector('select').value, good=v===r.l.ar; if(good) ok++;
+      row.classList.toggle('ok',good); row.classList.toggle('no',!good);
+      row.querySelector('.cmfb').innerHTML=v?`<div class="fb ${good?'ok':'no'}">${good?'✔ ':'✘ '+T({ar:'الصح: ',en:'Correct: '})+'<b>'+T(r.l)+'</b>. '}${T(r.x)}</div>`:`<div class="fb no">${T({ar:'لسه ما اخترتش. ',en:'Not chosen yet. '})}${T(r.x)}</div>`; });
+    if(!checked){ checked=true; for(let i=0;i<ok;i++) gAdd(10); }
+    box.querySelector('#cmRes').innerHTML=`<div class="fb ${ok===CMAP.length?'ok':'hint'}"><b>${ok}/${CMAP.length}</b> ${T({ar:'روابط صحيحة',en:'correct links'})}</div>`;
+    logEv('game_answer',`cmap:${ok}/${CMAP.length}`); gSay(ok===CMAP.length?{ar:'خريطة كاملة 🗺️🔥',en:'Full map 🗺️🔥'}:{ar:'راجع التفسير تحت كل رابط غلط وجرّب تاني 😊',en:'Read the explanation under each wrong link and try again 😊'},4000,true); };
+}
 function gTF(){ const box=gInner(); const qs=shuf(tfBank()).slice(0,8); let i=0, right=0, streak=0;
   const show=()=>{ if(i>=qs.length){ gSay(right>=6?{v:105,ar:`جبت ${right} من ${qs.length} 🔥 مستواك عالي! جرّب جولة كمان`,en:`${right}/${qs.length} 🔥 Great level! Try another round`}:{v:106,ar:`جبت ${right} من ${qs.length} 💪 الجولة الجاية هتبقى أحسن، وأنا معاك`,en:`${right}/${qs.length} 💪 Next round will be better`},6000,true); box.innerHTML=`<div class="gend"><div class="gbig">${right}/${qs.length}</div><p>${right>=6?T({ar:'تحفة! 🔥 فهمك للمفاهيم دي قوي',en:'Great! 🔥 Your understanding is strong'}):T({ar:'كويس! 💪 الجولة الجاية هتبقى أحسن',en:'Good! 💪 Next round will be better'})}</p><button class="btn blue" id="gAgain">🔄 ${T({ar:'جولة جديدة',en:'New round'})}</button></div>`; logEv('game_round','tf:'+right+'/'+qs.length); $('#gAgain').onclick=()=>gTF(); return; }
     const q=qs[i];
