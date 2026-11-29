@@ -1182,8 +1182,8 @@ const EXTTASK = {
    m:{ar:'غمقان اللون بالتسخين = زيادة NO₂ = إزاحة عكسية، أي أن الاتجاه العكسي ماص والطردي طارد؛ إذن كلام الزميل غير صحيح. وتقل قيمة Kc بالتسخين. عياني: اللون؛ جسيمي: تفكك N₂O₄ إلى NO₂؛ رمزي: الإزاحة في المعادلة.',en:'Darker colour on heating = more NO₂ = a backward shift, so the reverse direction is endothermic and the forward one exothermic; the claim is not correct. Kc decreases on heating. Macroscopic: the colour; particulate: N₂O₄ dissociating into NO₂; symbolic: the shift in the equation.'}}]
 };
 
-/* ---- Module goals (from the teacher report: 8 knowledge, 5 skill, 4 attitude), student wording; page #goals (draft, pending teacher approval) ---- */
-const GOALS = { draft:true,
+/* ---- Module goals (from the teacher report: 8 knowledge, 5 skill, 4 attitude), student wording; page #goals (approved by the teacher 2026-11-29) ---- */
+const GOALS = {
  stem:{ar:'بنهاية الوحدة تكون قادرًا على أن:',en:'By the end of this module you will be able to:'},
  groups:[
   {k:'cog', icon:'🧠', h:{ar:'أهداف معرفية',en:'Knowledge goals'}, items:[
@@ -2039,7 +2039,7 @@ function vWelcome(){
     <h2 style="margin:0">${T({ar:'مهمتك: تحقيق في الاتزان الكيميائي',en:'Your mission: investigate chemical equilibrium'})}</h2>
     <p>${T({ar:'التفاعل الكيميائي المتزن "متهم" بأنه بيقاوم أي تغيير يحصل له. مهمتك تحقق في القضية: هتشوف إزاي النظام المتزن بيرد لما نغير التركيز أو الحرارة أو الضغط، وفي الآخر تصدر حكمك العلمي.',en:'An equilibrium system is "accused" of resisting every change. Your job: investigate how it responds when we change concentration, temperature or pressure — then give your scientific verdict.'})}</p>
     <p class="muted">${T({ar:'تحقق ← توقّع ← نمذجة ← حساب ← تطبيق ← تقييم ← الحكم',en:'Investigate → Predict → Model → Calculate → Apply → Assess → Verdict'})}</p></div></div>
-    <h3>${T({ar:'هتقدر في آخر الرحلة:',en:'By the end you will be able to:'})}</h3><ul class="kp">${obj.map(o=>`<li>${T(o)}</li>`).join('')}</ul><p style="margin-top:-4px"><a href="#goals">🎯 ${T({ar:'اعرض أهداف الوحدة كاملة',en:'See all module goals'})}</a>${reviewTag(true)}</p>
+    <h3>${T({ar:'هتقدر في آخر الرحلة:',en:'By the end you will be able to:'})}</h3><ul class="kp">${obj.map(o=>`<li>${T(o)}</li>`).join('')}</ul><p style="margin-top:-4px"><a href="#goals">🎯 ${T({ar:'اعرض أهداف الوحدة كاملة',en:'See all module goals'})}</a></p>
     <div class="axes">${axes.map(a=>`<div style="background:var(--${a.c}Soft)"><b>${T(a.h)}</b><div class="muted">${T(a.b)}</div></div>`).join('')}</div>
     <div class="predict">${T({ar:'الخطوة الجاية: اختبار تشخيصي قصير (14 سؤال) عشان نعرف نقطة انطلاقك. مفيش درجات عليه — هو بس بيحدد المسار الأنسب ليك.',en:'Next: a short diagnostic (14 questions) to find your starting point. It is not graded — it only picks the best path for you.'})}</div>
     <div style="text-align:center;margin-top:14px"><button class="btn blue" id="startDx" onclick="go('pretest')">${T({ar:'ابدأ الاختبار التشخيصي',en:'Start the diagnostic test'})} ${ART.i.play}</button>
@@ -2259,7 +2259,7 @@ function vqAttach(u){ const v=document.querySelector('.uvid video'), w=document.
       o.querySelector('.vq-f .btn').onclick=()=>{ o.remove(); v.play(); }; }); }
 }
 function unitObjectives(u){ const x=(typeof UNIT_EXTRA!=='undefined')&&UNIT_EXTRA[u.id]; if(!x||!x.obj) return '';
-  return `<details class="card uobj" style="margin-top:18px"><summary><b>🎯 ${T({ar:'أهداف المحور',en:'Unit goals'})}</b>${reviewTag(true)} <span class="muted" style="font-size:.88rem">${T({ar:'(اضغط للعرض)',en:'(tap to show)'})}</span></summary>
+  return `<details class="card uobj" style="margin-top:18px"><summary><b>🎯 ${T({ar:'أهداف المحور',en:'Unit goals'})}</b> <span class="muted" style="font-size:.88rem">${T({ar:'(اضغط للعرض)',en:'(tap to show)'})}</span></summary>
    <p class="muted" style="margin:10px 0 8px">${T({ar:'بعد هذا المحور يُتوقَّع أن يكون الطالب قادرًا على أن:',en:'After this unit you should be able to:'})}</p>
    <ol class="objs" style="--c:var(--${u.color})">${x.obj.map((o,i)=>`<li><b>${i+1}</b><span>${chem(T(o))}</span></li>`).join('')}</ol></details>`; }
 function unitInfo(u){ const x=(typeof UNIT_EXTRA!=='undefined')&&UNIT_EXTRA[u.id]; if(!x) return ''; const m=u.mis[0];

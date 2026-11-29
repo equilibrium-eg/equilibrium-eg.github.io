@@ -381,8 +381,8 @@ const EXTTASK = {
    m:{ar:'غمقان اللون بالتسخين = زيادة NO₂ = إزاحة عكسية، أي أن الاتجاه العكسي ماص والطردي طارد؛ إذن كلام الزميل غير صحيح. وتقل قيمة Kc بالتسخين. عياني: اللون؛ جسيمي: تفكك N₂O₄ إلى NO₂؛ رمزي: الإزاحة في المعادلة.',en:'Darker colour on heating = more NO₂ = a backward shift, so the reverse direction is endothermic and the forward one exothermic; the claim is not correct. Kc decreases on heating. Macroscopic: the colour; particulate: N₂O₄ dissociating into NO₂; symbolic: the shift in the equation.'}}]
 };
 
-/* ---- Module goals (from the teacher report: 8 knowledge, 5 skill, 4 attitude), student wording; page #goals (draft, pending teacher approval) ---- */
-const GOALS = { draft:true,
+/* ---- Module goals (from the teacher report: 8 knowledge, 5 skill, 4 attitude), student wording; page #goals (approved by the teacher 2026-11-29) ---- */
+const GOALS = {
  stem:{ar:'بنهاية الوحدة تكون قادرًا على أن:',en:'By the end of this module you will be able to:'},
  groups:[
   {k:'cog', icon:'🧠', h:{ar:'أهداف معرفية',en:'Knowledge goals'}, items:[
