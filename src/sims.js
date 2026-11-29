@@ -201,7 +201,7 @@ SIMS.piston=(root)=>{
 SIMS.kp=(root)=>{
   root.innerHTML=`<div class="sim"><div class="simhead"><h3>${T({ar:'حاسبة Kp الموجّهة',en:'Guided Kp calculator'})}</h3></div>
    <div class="eqblock">${chem('$N2(g)+2O2(g)<=>2NO2(g)$')}</div>
-   <p>${chem(T({ar:'المعطيات: $P_{N2}=0.2$ atm ، $P_{O2}=1$ atm ، $P_{NO2}=2$ atm',en:'Given: $P_{N2}=0.2$ atm, $P_{O2}=1$ atm, $P_{NO2}=2$ atm'}))}</p>
+   <p>${chem(T({ar:'المعطيات: <bdi dir="ltr">$P_{N2}=0.2$ atm</bdi> ، <bdi dir="ltr">$P_{O2}=1$ atm</bdi> ، <bdi dir="ltr">$P_{NO2}=2$ atm</bdi>',en:'Given: $P_{N2}=0.2$ atm, $P_{O2}=1$ atm, $P_{NO2}=2$ atm'}))}</p>
    <p><b>1)</b> ${T({ar:'اكتب التعبير: النواتج في البسط، والمعاملات أُسس.',en:'Write the expression: products on top, coefficients as powers.'})}</p>
    <div class="ctrls"><button class="btn ghost sm" id="kpShow">${T({ar:'اعرض التعبير',en:'Show expression'})}</button></div><div id="kpE"></div>
    <p><b>2)</b> ${T({ar:'عوّض واحسب قيمة Kp:',en:'Substitute and calculate Kp:'})}</p>
@@ -209,7 +209,7 @@ SIMS.kp=(root)=>{
    <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
    <p><b>${T({ar:'الضغط الكلي:',en:'Total pressure:'})}</b> ${T({ar:'خليط ضغوطه الجزئية 2 و 5 و 7 atm. احسب الضغط الكلي (atm):',en:'A mixture with partial pressures 2, 5 and 7 atm. Total pressure (atm):'})}</p>
    <div class="ctrls"><input class="numin" id="ptIn" inputmode="decimal" aria-label="P total"><button class="btn purple sm" id="ptChk">${T({ar:'تحقّق',en:'Check'})}</button></div><div id="ptFb"></div>
-   <p class="muted" style="font-size:.85rem">${T({ar:'ملحوظة: وحدات K وقواعد التقريب بانتظار اعتماد المعلمة، لذلك لا تُقيَّم الوحدة هنا.',en:'Note: K units and rounding rules await teacher approval, so units are not graded here.'})}</p></div>`;
+   <p class="muted" style="font-size:.85rem">${T({ar:'ملحوظة: الوحدة لا تُقيَّم هنا.',en:'Note: units are not graded here.'})}</p></div>`;
   const ex='$K_{p}=«(P_{NO2})^{2}|P_{N2}(P_{O2})^{2}»$';
   root.querySelector('#kpShow').onclick=()=>root.querySelector('#kpE').innerHTML=`<div class="eqblock">${chem(ex)}</div>`;
   const num=v=>parseFloat(String(v).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace('٫','.').replace(',','.'));

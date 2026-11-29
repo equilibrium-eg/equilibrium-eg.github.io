@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>الاتزان الكيميائي — Chemical Equilibrium</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%231b3358'/%3E%3Cellipse cx='32' cy='32' rx='22' ry='9' fill='none' stroke='%23fff' stroke-width='3'/%3E%3Cellipse cx='32' cy='32' rx='22' ry='9' fill='none' stroke='%23fff' stroke-width='3' transform='rotate(60 32 32)'/%3E%3Cellipse cx='32' cy='32' rx='22' ry='9' fill='none' stroke='%23fff' stroke-width='3' transform='rotate(-60 32 32)'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%23e0474c'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
 <style>:root{
@@ -368,7 +369,7 @@ html[dir=ltr] .fab{padding:8px 10px 8px 18px}
 .gtab{flex:1;min-width:140px;border:2px solid #dbe6f5;background:#fff;border-radius:14px;padding:12px;font-weight:800;color:#1b3358}
 .gtab.on{border-color:#2f6fdb;background:#eaf1fe;color:#1d4fae}
 .gtop{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between}
-.pill{background:#eaf1fe;color:#1d4fae;border-radius:999px;padding:4px 12px;font-size:.85rem;font-weight:700}.pill.soft{background:#f3eefc;color:#5b3aa6}
+.gtop .pill{width:auto;background:#eaf1fe;color:#1d4fae;border-radius:999px;padding:4px 12px;font-size:.85rem;font-weight:700;display:inline-flex}.gtop .pill.soft{background:#f3eefc;color:#5b3aa6}
 .gstmt{font-size:1.25rem;font-weight:800;line-height:1.8;margin:18px 0}
 .gtf{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
 .gtf .btn{padding:14px;font-size:1.1rem;font-weight:800;border:2px solid #dbe6f5;background:#fff;color:#1b3358}
@@ -615,6 +616,10 @@ html.a-rm .walker{display:none!important}
 .tbars{display:grid;gap:4px}.tbar{display:grid;grid-template-columns:42px 1fr 34px;gap:6px;align-items:center;font-size:.85rem}.tt{background:#eef2f8;border-radius:6px;height:14px;overflow:hidden;display:block}.tt i{display:block;height:100%;background:#9fb3d1}.tbar.ok .tt i{background:#15a46d}.tbar.ok .tl{color:#0d8a5b;font-weight:800}.tbar.bad .tt i{background:#e0474c}.tbar.bad .tl{color:#c0353a;font-weight:800}.tn{text-align:end}
 @media (max-width:640px){.tqg{grid-template-columns:1fr}}
 @media print{.nav,.noprint,#fabWrap,.coach,[class*=wb-]{display:none!important}.card{box-shadow:none!important;break-inside:avoid}}
+#main{padding-bottom:110px}
+/* review fixes: the bubble no longer swallows taps on buttons under it (its own buttons still work) */
+.coach-bub.show{pointer-events:none}.coach-bub.show button,.coach-bub.show a{pointer-events:auto}
+@media (max-width:640px){.btn.sm{min-height:40px}.qn{min-width:40px;min-height:40px}details>summary{padding:8px 0;min-height:40px}.cmcard{min-height:40px}.cmslot{min-height:44px}}
 </style>
 </head>
 <body>
@@ -1533,7 +1538,7 @@ SIMS.piston=(root)=>{
 SIMS.kp=(root)=>{
   root.innerHTML=`<div class="sim"><div class="simhead"><h3>${T({ar:'حاسبة Kp الموجّهة',en:'Guided Kp calculator'})}</h3></div>
    <div class="eqblock">${chem('$N2(g)+2O2(g)<=>2NO2(g)$')}</div>
-   <p>${chem(T({ar:'المعطيات: $P_{N2}=0.2$ atm ، $P_{O2}=1$ atm ، $P_{NO2}=2$ atm',en:'Given: $P_{N2}=0.2$ atm, $P_{O2}=1$ atm, $P_{NO2}=2$ atm'}))}</p>
+   <p>${chem(T({ar:'المعطيات: <bdi dir="ltr">$P_{N2}=0.2$ atm</bdi> ، <bdi dir="ltr">$P_{O2}=1$ atm</bdi> ، <bdi dir="ltr">$P_{NO2}=2$ atm</bdi>',en:'Given: $P_{N2}=0.2$ atm, $P_{O2}=1$ atm, $P_{NO2}=2$ atm'}))}</p>
    <p><b>1)</b> ${T({ar:'اكتب التعبير: النواتج في البسط، والمعاملات أُسس.',en:'Write the expression: products on top, coefficients as powers.'})}</p>
    <div class="ctrls"><button class="btn ghost sm" id="kpShow">${T({ar:'اعرض التعبير',en:'Show expression'})}</button></div><div id="kpE"></div>
    <p><b>2)</b> ${T({ar:'عوّض واحسب قيمة Kp:',en:'Substitute and calculate Kp:'})}</p>
@@ -1541,7 +1546,7 @@ SIMS.kp=(root)=>{
    <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
    <p><b>${T({ar:'الضغط الكلي:',en:'Total pressure:'})}</b> ${T({ar:'خليط ضغوطه الجزئية 2 و 5 و 7 atm. احسب الضغط الكلي (atm):',en:'A mixture with partial pressures 2, 5 and 7 atm. Total pressure (atm):'})}</p>
    <div class="ctrls"><input class="numin" id="ptIn" inputmode="decimal" aria-label="P total"><button class="btn purple sm" id="ptChk">${T({ar:'تحقّق',en:'Check'})}</button></div><div id="ptFb"></div>
-   <p class="muted" style="font-size:.85rem">${T({ar:'ملحوظة: وحدات K وقواعد التقريب بانتظار اعتماد المعلمة، لذلك لا تُقيَّم الوحدة هنا.',en:'Note: K units and rounding rules await teacher approval, so units are not graded here.'})}</p></div>`;
+   <p class="muted" style="font-size:.85rem">${T({ar:'ملحوظة: الوحدة لا تُقيَّم هنا.',en:'Note: units are not graded here.'})}</p></div>`;
   const ex='$K_{p}=«(P_{NO2})^{2}|P_{N2}(P_{O2})^{2}»$';
   root.querySelector('#kpShow').onclick=()=>root.querySelector('#kpE').innerHTML=`<div class="eqblock">${chem(ex)}</div>`;
   const num=v=>parseFloat(String(v).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace('٫','.').replace(',','.'));
@@ -2166,7 +2171,7 @@ function vDash(){
   return `<div class="dash"><div>
     <div class="banner">${ART.spark()}<div><h1>${T({ar:'نتيجتك تحدد نقطة انطلاقك',en:'Your result sets your starting point'})}</h1><p>${T({ar:'بناءً على تحليل إجاباتك، يمكنك اختيار المسار الأنسب لاحتياجاتك التعليمية.',en:'Based on your answers, choose the path that best fits your learning needs.'})}</p></div>${ART.target().replace('class="ill"','width="110"')}</div>
     <div class="paths">${['rem','sup','enr'].map(card).join('')}</div>
-    <div class="helpbar">${ART.robot(110)}<div class="bubble"><b>${T({ar:'عندك أي سؤال؟',en:'Any questions?'})}</b><br>${T({ar:'أنا Acquire، هنا عشان أساعدك في رحلتك لفهم أعمق للاتزان الكيميائي!',en:'I’m Acquire, here to help you understand chemical equilibrium more deeply!'})}</div><button class="btn blue" onclick="openChat()">${T({ar:'اسأل المساعد الذكي',en:'Ask the AI assistant'})}</button></div>
+    <div class="helpbar">${ART.robot(110)}<div class="bubble"><b>${T({ar:'عندك أي سؤال؟',en:'Any questions?'})}</b><br>${T({ar:'أنا Acquire، هنا عشان أساعدك في رحلتك لفهم أعمق للاتزان الكيميائي!',en:'I’m Acquire, here to help you understand chemical equilibrium more deeply!'})}</div><button class="btn blue" onclick="openChat()">${T({ar:'اسأل Acquire',en:'Ask Acquire'})}</button></div>
    </div>
    <aside class="side">
     <div class="card scorebox"><h3>${T({ar:'نتيجتك في الاختبار التشخيصي',en:'Your diagnostic result'})}</h3>${ring(pre.score)}
@@ -2544,7 +2549,7 @@ function gMenu(){ const box=$('#gBox');
   box.innerHTML=`<h2 class="gmh">${T({ar:'اختار اللعبة 👇',en:'Pick a game 👇'})}</h2><div class="glist">${GAMES.map(x=>`<button class="gitem${x.soon?' soon':''}" data-g="${x.g}" ${x.soon?'aria-disabled="true"':''}><span class="gico" style="background:${x.bg}">${x.ico}</span><span class="gtx"><b>${T(x.t)}</b><span>${T(x.d)}</span><em>${x.soon?T({ar:'قريبًا ⏳',en:'Coming soon ⏳'}):T(x.tag)}</em></span>${x.soon?'':'<span class="gplay">▶</span>'}</button>`).join('')}</div>`;
   box.querySelectorAll('.gitem').forEach(b=>b.onclick=()=>{ if(b.classList.contains('soon')) return toast(T({ar:'اللعبة دي جاية قريب 😉',en:'Coming soon 😉'})); gOpen(b.dataset.g); }); }
 function gOpen(g){ logEv('game_open',g); ({tf:gTF,match:gMatch,wheel:gWheel,kc:gKc,lab:gLab,cmap:gCmap}[g])(); gSay(GINTRO[g],6000,true); const box=$('#gBox'); const x=GAMES.find(k=>k.g===g);
-  box.insertAdjacentHTML('afterbegin',`<div class="gbar"><button class="btn ghost sm" id="gBack">→ ${T({ar:'قايمة الألعاب',en:'Games menu'})}</button><b>${x.ico} ${T(x.t)}</b></div>`);
+  box.querySelectorAll('.gbar').forEach(b=>b.remove()); box.insertAdjacentHTML('afterbegin',`<div class="gbar"><button class="btn ghost sm" id="gBack">${LANG==='ar'?'→':'←'} ${T({ar:'قايمة الألعاب',en:'Games menu'})}</button><b>${x.ico} ${T(x.t)}</b></div>`);
   $('#gBack').onclick=gMenu; box.scrollIntoView({behavior:'smooth',block:'start'}); }
 
 const CMAP=[

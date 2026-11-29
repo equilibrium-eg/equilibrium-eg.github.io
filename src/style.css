@@ -360,7 +360,7 @@ html[dir=ltr] .fab{padding:8px 10px 8px 18px}
 .gtab{flex:1;min-width:140px;border:2px solid #dbe6f5;background:#fff;border-radius:14px;padding:12px;font-weight:800;color:#1b3358}
 .gtab.on{border-color:#2f6fdb;background:#eaf1fe;color:#1d4fae}
 .gtop{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between}
-.pill{background:#eaf1fe;color:#1d4fae;border-radius:999px;padding:4px 12px;font-size:.85rem;font-weight:700}.pill.soft{background:#f3eefc;color:#5b3aa6}
+.gtop .pill{width:auto;background:#eaf1fe;color:#1d4fae;border-radius:999px;padding:4px 12px;font-size:.85rem;font-weight:700;display:inline-flex}.gtop .pill.soft{background:#f3eefc;color:#5b3aa6}
 .gstmt{font-size:1.25rem;font-weight:800;line-height:1.8;margin:18px 0}
 .gtf{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
 .gtf .btn{padding:14px;font-size:1.1rem;font-weight:800;border:2px solid #dbe6f5;background:#fff;color:#1b3358}
@@ -607,3 +607,7 @@ html.a-rm .walker{display:none!important}
 .tbars{display:grid;gap:4px}.tbar{display:grid;grid-template-columns:42px 1fr 34px;gap:6px;align-items:center;font-size:.85rem}.tt{background:#eef2f8;border-radius:6px;height:14px;overflow:hidden;display:block}.tt i{display:block;height:100%;background:#9fb3d1}.tbar.ok .tt i{background:#15a46d}.tbar.ok .tl{color:#0d8a5b;font-weight:800}.tbar.bad .tt i{background:#e0474c}.tbar.bad .tl{color:#c0353a;font-weight:800}.tn{text-align:end}
 @media (max-width:640px){.tqg{grid-template-columns:1fr}}
 @media print{.nav,.noprint,#fabWrap,.coach,[class*=wb-]{display:none!important}.card{box-shadow:none!important;break-inside:avoid}}
+#main{padding-bottom:110px}
+/* review fixes: the bubble no longer swallows taps on buttons under it (its own buttons still work) */
+.coach-bub.show{pointer-events:none}.coach-bub.show button,.coach-bub.show a{pointer-events:auto}
+@media (max-width:640px){.btn.sm{min-height:40px}.qn{min-width:40px;min-height:40px}details>summary{padding:8px 0;min-height:40px}.cmcard{min-height:40px}.cmslot{min-height:44px}}

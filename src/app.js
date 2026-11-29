@@ -415,7 +415,7 @@ function vDash(){
   return `<div class="dash"><div>
     <div class="banner">${ART.spark()}<div><h1>${T({ar:'نتيجتك تحدد نقطة انطلاقك',en:'Your result sets your starting point'})}</h1><p>${T({ar:'بناءً على تحليل إجاباتك، يمكنك اختيار المسار الأنسب لاحتياجاتك التعليمية.',en:'Based on your answers, choose the path that best fits your learning needs.'})}</p></div>${ART.target().replace('class="ill"','width="110"')}</div>
     <div class="paths">${['rem','sup','enr'].map(card).join('')}</div>
-    <div class="helpbar">${ART.robot(110)}<div class="bubble"><b>${T({ar:'عندك أي سؤال؟',en:'Any questions?'})}</b><br>${T({ar:'أنا Acquire، هنا عشان أساعدك في رحلتك لفهم أعمق للاتزان الكيميائي!',en:'I’m Acquire, here to help you understand chemical equilibrium more deeply!'})}</div><button class="btn blue" onclick="openChat()">${T({ar:'اسأل المساعد الذكي',en:'Ask the AI assistant'})}</button></div>
+    <div class="helpbar">${ART.robot(110)}<div class="bubble"><b>${T({ar:'عندك أي سؤال؟',en:'Any questions?'})}</b><br>${T({ar:'أنا Acquire، هنا عشان أساعدك في رحلتك لفهم أعمق للاتزان الكيميائي!',en:'I’m Acquire, here to help you understand chemical equilibrium more deeply!'})}</div><button class="btn blue" onclick="openChat()">${T({ar:'اسأل Acquire',en:'Ask Acquire'})}</button></div>
    </div>
    <aside class="side">
     <div class="card scorebox"><h3>${T({ar:'نتيجتك في الاختبار التشخيصي',en:'Your diagnostic result'})}</h3>${ring(pre.score)}
@@ -793,7 +793,7 @@ function gMenu(){ const box=$('#gBox');
   box.innerHTML=`<h2 class="gmh">${T({ar:'اختار اللعبة 👇',en:'Pick a game 👇'})}</h2><div class="glist">${GAMES.map(x=>`<button class="gitem${x.soon?' soon':''}" data-g="${x.g}" ${x.soon?'aria-disabled="true"':''}><span class="gico" style="background:${x.bg}">${x.ico}</span><span class="gtx"><b>${T(x.t)}</b><span>${T(x.d)}</span><em>${x.soon?T({ar:'قريبًا ⏳',en:'Coming soon ⏳'}):T(x.tag)}</em></span>${x.soon?'':'<span class="gplay">▶</span>'}</button>`).join('')}</div>`;
   box.querySelectorAll('.gitem').forEach(b=>b.onclick=()=>{ if(b.classList.contains('soon')) return toast(T({ar:'اللعبة دي جاية قريب 😉',en:'Coming soon 😉'})); gOpen(b.dataset.g); }); }
 function gOpen(g){ logEv('game_open',g); ({tf:gTF,match:gMatch,wheel:gWheel,kc:gKc,lab:gLab,cmap:gCmap}[g])(); gSay(GINTRO[g],6000,true); const box=$('#gBox'); const x=GAMES.find(k=>k.g===g);
-  box.insertAdjacentHTML('afterbegin',`<div class="gbar"><button class="btn ghost sm" id="gBack">→ ${T({ar:'قايمة الألعاب',en:'Games menu'})}</button><b>${x.ico} ${T(x.t)}</b></div>`);
+  box.querySelectorAll('.gbar').forEach(b=>b.remove()); box.insertAdjacentHTML('afterbegin',`<div class="gbar"><button class="btn ghost sm" id="gBack">${LANG==='ar'?'→':'←'} ${T({ar:'قايمة الألعاب',en:'Games menu'})}</button><b>${x.ico} ${T(x.t)}</b></div>`);
   $('#gBack').onclick=gMenu; box.scrollIntoView({behavior:'smooth',block:'start'}); }
 
 const CMAP=[
